@@ -2002,7 +2002,7 @@ tabSolo.addEventListener("click", () => { state.tab = "solo"; state.lastHeard = 
 tabBans.addEventListener("click", () => { state.tab = "bans"; state.lastHeard = ""; render(); });
 tabTeam.addEventListener("click", () => { state.tab = "team"; state.lastHeard = ""; render(); });
 
-function pick(name) { state.selected = name; state.page = 0; state.tuIdx = 0; render(); window.scrollTo({ top: 0 }); }
+function pick(name) { state.selected = name; state.page = 0; state.tuIdx = 0; state.lastHeard = ""; render(); window.scrollTo({ top: 0 }); }
 
 function render() {
   tabSolo.classList.toggle("on", state.tab === "solo");
@@ -2042,6 +2042,8 @@ function renderGrid() {
     <div class="toolbar">
       ${pills}
       <input class="search" id="search" placeholder="Search hero…" value="${esc(state.query)}">
+      <button class="micBtn ${listening ? "live" : ""}" id="mic" title="Say a hero's name to open their counters">${listening ? "⏹ Listening…" : "🎤 Voice"}</button>
+      <div class="heard" id="heard">${state.lastHeard || ""}</div>
     </div>
     <div class="grid">
       ${chips || `<div class="empty" style="grid-column:1/-1"><h3>No heroes match</h3><p>Try a shorter search or switch the role filter back to All.</p></div>`}
@@ -2051,6 +2053,7 @@ function renderGrid() {
     b.addEventListener("click", () => { state.roleFilter = b.dataset.role; render(); }));
   view.querySelectorAll(".chip").forEach((b) =>
     b.addEventListener("click", () => pick(b.dataset.hero)));
+  view.querySelector("#mic").addEventListener("click", toggleMic);
   const search = view.querySelector("#search");
   search.addEventListener("input", (e) => {
     state.query = e.target.value;
@@ -2310,7 +2313,9 @@ function toggleMic() {
     listening = true;
     const btn = document.getElementById("mic");
     if (btn) { btn.classList.add("live"); btn.textContent = "⏹ Listening…"; }
-    setHeard("Say the enemy heroes — e.g. \u201cSpider-Man, Hela, Luna, Venom\u201d");
+    setHeard(state.tab === "solo"
+      ? "Say a hero — e.g. \u201cHela\u201d or \u201cluna snow\u201d"
+      : "Say the enemy heroes — e.g. \u201cSpider-Man, Hela, Luna, Venom\u201d");
   };
   rec.onresult = (e) => {
     let interim = "";
@@ -2331,6 +2336,16 @@ function toggleMic() {
   rec.onend = () => {
     listening = false;
     const matched = parseHeroes(finalText);
+    if (state.tab === "solo") {
+      // Solo page: open the first hero named. Ignore the result if the user already navigated away.
+      if (state.selected) return;
+      if (matched.length) { pick(matched[0]); return; }
+      state.lastHeard = finalText.trim()
+        ? `Heard: \u201c${finalText.trim()}\u201d — matched <b>no hero names</b>`
+        : "";
+      render();
+      return;
+    }
     const targetKey = state.tab === "bans" ? "banComp" : "team";
     let added = 0;
     for (const hero of matched) {
