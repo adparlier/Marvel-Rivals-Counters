@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e1a">
+<title>Rivals Counter Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(1200px 600px at 80% -10%, #1b2347 0%, #0b0e1a 55%) #0b0e1a;
+    color: #e9ecf5;
+    font-family: 'Barlow', system-ui, sans-serif;
+    padding: 20px 16px 48px;
+  }
+  button { font: inherit; }
+  .shell { max-width: 880px; margin: 0 auto; }
+  .brand {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: 26px; letter-spacing: 0.12em;
+    text-transform: uppercase; line-height: 1;
+  }
+  .brand em { font-style: normal; color: #FFB454; }
+  .sub { color: #8b93ad; font-size: 13px; margin-top: 4px; }
+  .mainTabs { display: flex; gap: 8px; margin: 18px 0 14px; }
+  .mainTab {
+    flex: 1; padding: 11px 0; cursor: pointer; border: 1px solid #2a3152;
+    background: #11162b; color: #aab2cc;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    transition: all .15s;
+  }
+  .mainTab.on { background: #FFB454; color: #14182b; border-color: #FFB454; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill {
+    padding: 8px 14px; cursor: pointer; border: 1px solid #2a3152;
+    background: #11162b; color: #aab2cc; border-radius: 999px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px;
+    letter-spacing: 0.06em; text-transform: uppercase; transition: all .15s;
+  }
+  .pill small { opacity: .65; font-size: 11px; margin-left: 5px; }
+  .pill.on { color: #0b0e1a; border-color: transparent; }
+  .search {
+    flex: 1; min-width: 150px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid #2a3152; background: #0e1326; color: #e9ecf5;
+    font-family: 'Barlow', sans-serif; font-size: 14px; outline: none;
+  }
+  .search::placeholder { color: #5d6685; }
+  .grid {
+    display: grid; gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+  .chip {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    background: #11162b; border: 1px solid #232a49; border-left-width: 3px;
+    border-radius: 8px; cursor: pointer; text-align: left; color: #e9ecf5;
+    transition: transform .1s, border-color .15s;
+  }
+  .chip:hover { transform: translateY(-1px); border-color: #3a4470; }
+  .ava {
+    position: relative; overflow: hidden;
+    width: 32px; height: 32px; flex: none; display: grid; place-items: center;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
+    color: #0b0e1a; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .ava img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top center;
+  }
+  .chipName { font-size: 13.5px; font-weight: 600; line-height: 1.15; }
+  .chipRole { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .back {
+    background: none; border: none; color: #8b93ad; cursor: pointer;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 14px;
+    letter-spacing: .08em; text-transform: uppercase; padding: 0; margin-bottom: 14px;
+  }
+  .back:hover { color: #e9ecf5; }
+  .heroHead {
+    display: flex; align-items: center; gap: 14px; padding: 16px;
+    background: #11162b; border: 1px solid #232a49; border-radius: 10px;
+    margin-bottom: 18px;
+  }
+  .heroHead .ava { width: 46px; height: 46px; font-size: 18px; }
+  .heroName {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 24px; letter-spacing: .05em; text-transform: uppercase; line-height: 1;
+  }
+  .pager {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .pagerLabel {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: .12em; text-transform: uppercase; color: #8b93ad;
+  }
+  .pagerLabel b { color: #FFB454; }
+  .navBtn {
+    padding: 7px 18px; cursor: pointer; border: 1px solid #2a3152;
+    background: #11162b; color: #e9ecf5; border-radius: 6px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+    letter-spacing: .1em; text-transform: uppercase; transition: all .15s;
+  }
+  .navBtn:hover:not(:disabled) { background: #FFB454; color: #0b0e1a; border-color: #FFB454; }
+  .navBtn:disabled { opacity: .3; cursor: default; }
+  .cards { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+  .card {
+    padding: 14px; border-radius: 10px; border: 1px solid #232a49;
+    background: #11162b; border-top-width: 3px; cursor: pointer;
+    text-align: left; color: #e9ecf5; transition: transform .1s, border-color .15s;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.dead { opacity: .4; cursor: default; }
+  .cardRole {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 11.5px;
+    letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .cardHero { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+  .cardName {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 17px;
+    letter-spacing: .04em; text-transform: uppercase; line-height: 1.05;
+  }
+  .why { font-size: 13px; line-height: 1.45; color: #aab2cc; }
+  .hint { font-size: 11.5px; color: #5d6685; margin-top: 14px; }
+  .empty {
+    padding: 40px 20px; text-align: center; color: #8b93ad;
+    background: #11162b; border: 1px dashed #2a3152; border-radius: 10px;
+  }
+  .empty h3 {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 20px;
+    letter-spacing: .1em; text-transform: uppercase; color: #e9ecf5; margin: 0 0 8px;
+  }
+  .empty p { margin: 0; font-size: 14px; }
+  .flexBadge {
+    font-size: 9px; font-weight: 700; letter-spacing: .1em; padding: 2px 5px;
+    border-radius: 3px; background: rgba(255,180,84,.18); color: #FFB454;
+    margin-left: 6px; vertical-align: 2px;
+  }
+  .tray {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 12px;
+    background: #0e1326; border: 1px solid #232a49; border-radius: 10px;
+    margin-bottom: 14px; align-items: center;
+  }
+  .trayLabel {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
+    letter-spacing: .12em; text-transform: uppercase; color: #8b93ad; width: 100%;
+  }
+  .slot {
+    display: flex; align-items: center; gap: 7px; padding: 5px 8px 5px 5px;
+    background: #11162b; border: 1px solid #2a3152; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+  }
+  .slot .x {
+    background: none; border: none; color: #8b93ad; cursor: pointer;
+    font-size: 15px; line-height: 1; padding: 0 2px;
+  }
+  .slot .x:hover { color: #FF5470; }
+  .slot .ava { width: 22px; height: 22px; font-size: 9px; }
+  .slotEmpty {
+    width: 34px; height: 34px; border: 1px dashed #2a3152; border-radius: 999px;
+    display: grid; place-items: center; color: #3a4470; font-size: 16px;
+  }
+  .analyzeBtn {
+    margin-left: auto; padding: 9px 22px; cursor: pointer; border: none;
+    background: #FFB454; color: #0b0e1a; border-radius: 6px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: .1em; text-transform: uppercase;
+  }
+  .analyzeBtn:disabled { opacity: .35; cursor: default; }
+  .plan {
+    padding: 16px; background: #11162b; border: 1px solid #232a49;
+    border-left: 4px solid #FFB454; border-radius: 10px; margin-bottom: 18px;
+  }
+  .planHead {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 8px;
+  }
+  .planTitle {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 20px;
+    letter-spacing: .06em; text-transform: uppercase; color: #FFB454;
+  }
+  .speakBtn {
+    padding: 7px 14px; cursor: pointer; border: 1px solid #2a3152; flex: none;
+    background: #0e1326; color: #e9ecf5; border-radius: 999px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 13px;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  .speakBtn.speaking { background: #FFB454; color: #0b0e1a; border-color: #FFB454; }
+  .planBody { font-size: 14px; line-height: 1.55; color: #cdd3e6; }
+  .planBody b { color: #e9ecf5; }
+  .strongInto { font-size: 11.5px; color: #7d86a3; margin-top: 7px; }
+  .micBtn {
+    padding: 9px 16px; cursor: pointer; border: 1px solid #2a3152; flex: none;
+    background: #0e1326; color: #e9ecf5; border-radius: 999px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  .micBtn.live {
+    background: #FF5470; border-color: #FF5470; color: #fff;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(255,84,112,.25); } }
+  .heard {
+    width: 100%; font-size: 12.5px; color: #8b93ad; font-style: italic;
+    min-height: 16px;
+  }
+  .heard b { color: #4ADEB8; font-style: normal; }
+  @media (prefers-reduced-motion: reduce) { .micBtn.live { animation: none; } }
+  .clearBtn {
+    padding: 9px 16px; cursor: pointer; border: 1px solid #2a3152; flex: none;
+    background: transparent; color: #8b93ad; border-radius: 999px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+    letter-spacing: .08em; text-transform: uppercase; transition: all .15s;
+  }
+  .clearBtn:hover { color: #FF5470; border-color: #FF5470; }
+  .tierBadge {
+    margin-left: auto; flex: none; width: 20px; height: 20px; display: grid;
+    place-items: center; border: 1.5px solid; border-radius: 5px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 12px;
+  }
+  .weakBadge {
+    flex: none; margin-left: 6px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(93,102,133,.22); color: #8b93ad;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .pBadge {
+    display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 3px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px;
+  }
+  .pBadge.buff { background: rgba(74,222,184,.16); color: #4ADEB8; }
+  .pBadge.nerf { background: rgba(255,84,112,.16); color: #FF5470; }
+  .pBadge.mixed, .pBadge.rework { background: rgba(255,180,84,.16); color: #FFB454; }
+  .pBadge.new { background: rgba(120,140,255,.18); color: #8FA2FF; }
+  .patchLegend { font-size: 11.5px; color: #7d86a3; margin: -4px 0 12px; }
+  .patchLegend .pBadge { margin: 0 4px 0 0; }
+  .patchBox { border: 1px solid #232a49; border-left-width: 4px; border-radius: 8px; background: #0e1326; padding: 11px 14px; margin-bottom: 12px; }
+  .patchBox.buff { border-left-color: #4ADEB8; }
+  .patchBox.nerf { border-left-color: #FF5470; }
+  .patchBox.mixed, .patchBox.rework { border-left-color: #FFB454; }
+  .patchBox.new { border-left-color: #8FA2FF; }
+  .patchBox.none { border-left-color: #2a3152; }
+  .patchHead { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #aab2cc; margin-bottom: 6px; }
+  .patchHead .pBadge { margin-left: 8px; }
+  .patchBox ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #cdd3e6; }
+  .patchBox.none .patchHead { margin-bottom: 0; color: #5d6685; }
+  .metaNote {
+    font-size: 11.5px; color: #5d6685; margin: 2px 0 14px; line-height: 1.5;
+  }
+  .metaNote b { color: #8b93ad; }
+  .tuWrap { display: flex; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+  .tuArrow {
+    flex: none; width: 34px; cursor: pointer; border: 1px solid #2a3152;
+    background: #11162b; color: #8b93ad; border-radius: 8px; font-size: 18px;
+    transition: all .15s;
+  }
+  .tuArrow:hover:not(:disabled) { color: #FFB454; border-color: #FFB454; }
+  .tuArrow:disabled { opacity: .25; cursor: default; }
+  .tuViewport { flex: 1; overflow: hidden; border-radius: 10px; }
+  .tuTrack { display: flex; transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+  .tuSlide {
+    flex: 0 0 100%; min-width: 0; padding: 12px 16px;
+    background: #11162b; border: 1px solid #232a49; border-radius: 10px;
+    border-top: 3px solid #FFB454;
+  }
+  .tuName {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: .08em; text-transform: uppercase; color: #FFB454;
+  }
+  .tuPartner { font-size: 11.5px; color: #8b93ad; margin: 1px 0 6px; }
+  .tuEffect { font-size: 12.5px; color: #cdd3e6; line-height: 1.4; }
+  .tuNote { font-size: 12.5px; color: #aab2cc; line-height: 1.5; margin-top: 7px;
+    padding-top: 7px; border-top: 1px dashed #2a3152; }
+  .tuDots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .tuDot { width: 7px; height: 7px; border-radius: 999px; background: #2a3152;
+    border: none; padding: 0; cursor: pointer; transition: background .2s; }
+  .tuDot.on { background: #FFB454; }
+  .boostChip {
+    display: inline-block; margin-top: 6px; padding: 2px 7px; border-radius: 4px;
+    background: rgba(74,222,184,.14); color: #4ADEB8;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  @keyframes cardsIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .cards.tuAnim > * { animation: cardsIn .3s ease both; }
+  @media (prefers-reduced-motion: reduce) {
+    .tuTrack { transition: none; } .cards.tuAnim > * { animation: none; }
+  }
+  .banResults { margin-bottom: 6px; }
+  .banHeading {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: .1em; text-transform: uppercase; color: #8b93ad; margin-bottom: 10px;
+  }
+  .banCard {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px;
+    margin-bottom: 8px; background: #11162b; border: 1px solid #232a49;
+    border-radius: 10px; cursor: pointer; text-align: left; color: #e9ecf5;
+    transition: transform .1s, border-color .15s;
+  }
+  .banCard:hover { transform: translateY(-1px); border-color: #3a4470; }
+  .banRank {
+    flex: none; width: 24px; font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 20px; color: #5d6685; text-align: center;
+  }
+  .banInfo { flex: 1; min-width: 0; }
+  .banName {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px;
+    letter-spacing: .03em; text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+  }
+  .banWhy { font-size: 12.5px; color: #aab2cc; line-height: 1.4; margin-top: 2px; }
+  .banTag {
+    flex: none; padding: 3px 9px; border: 1px solid; border-radius: 999px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 10px;
+    letter-spacing: .08em; text-transform: uppercase;
+  }
+  @media (max-width: 640px) {
+    .banTag { display: none; }
+  }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chip, .card, .navBtn, .pill, .mainTab { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="brand">Rivals <em>Counter Lab</em></div>
+  <div class="sub">Season 11.5 · 56 heroes · Dracula is live · Season 11.5 balance pass in effect</div>
+  <div class="metaNote">Counter order blends matchup strength with current win-rate tier (<b>S</b> strongest → <b>F</b> weakest — Counterwatch shrunk win rates, all ranks). <b>Heads up:</b> the tier and ban-rate data was pulled Dec 11 and covers Nov 14 – Dec 11, i.e. Season 11 — it does not yet reflect the Season 11.5 patch, and Dracula has no rating yet (shown as C). Team-Up text and hero changes are updated for Season 11.5. Counter lists are matchup-informed and kit-based; Counterwatch only publishes each hero's top-5 hardest matchups, so lists are spot-checked against that rather than rebuilt from scratch.</div>
+  <div class="mainTabs">
+    <button class="mainTab on" id="tabSolo">Character Counters</button>
+    <button class="mainTab" id="tabBans">Ban Helper</button>
+    <button class="mainTab" id="tabTeam">Team Counters</button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script>
+/* ══════════ DATA ══════════ */
+const HEROES = [
+  // Vanguards
+  { name: "Angela", role: "V" },
+  { name: "Captain America", role: "V" },
+  { name: "Devil Dinosaur", role: "V" },
+  { name: "Doctor Strange", role: "V" },
+  { name: "Dracula", role: "V" },
+  { name: "Emma Frost", role: "V" },
+  { name: "Groot", role: "V" },
+  { name: "Hulk", role: "V" },
+  { name: "Magneto", role: "V" },
+  { name: "Peni Parker", role: "V" },
+  { name: "Rogue", role: "V" },
+  { name: "The Hood", role: "V" },
+  { name: "The Thing", role: "V" },
+  { name: "Thor", role: "V" },
+  { name: "Venom", role: "V" },
+  // Duelists
+  { name: "Black Cat", role: "D" },
+  { name: "Black Panther", role: "D" },
+  { name: "Black Widow", role: "D" },
+  { name: "Blade", role: "D" },
+  { name: "Cyclops", role: "D" },
+  { name: "Daredevil", role: "D" },
+  { name: "Deadpool", role: "D", flex: true },
+  { name: "Elsa Bloodstone", role: "D" },
+  { name: "Gorr the God Butcher", role: "D" },
+  { name: "Hawkeye", role: "D" },
+  { name: "Hela", role: "D" },
+  { name: "Human Torch", role: "D" },
+  { name: "Iron Fist", role: "D" },
+  { name: "Iron Man", role: "D" },
+  { name: "Magik", role: "D" },
+  { name: "Mister Fantastic", role: "D" },
+  { name: "Moon Knight", role: "D" },
+  { name: "Namor", role: "D" },
+  { name: "Phoenix", role: "D" },
+  { name: "Psylocke", role: "D" },
+  { name: "Scarlet Witch", role: "D" },
+  { name: "Spider-Man", role: "D" },
+  { name: "Squirrel Girl", role: "D" },
+  { name: "Star-Lord", role: "D" },
+  { name: "Storm", role: "D" },
+  { name: "The Punisher", role: "D" },
+  { name: "Winter Soldier", role: "D" },
+  { name: "Wolverine", role: "D" },
+  // Strategists
+  { name: "Adam Warlock", role: "S" },
+  { name: "Cloak & Dagger", role: "S" },
+  { name: "Gambit", role: "S" },
+  { name: "Invisible Woman", role: "S" },
+  { name: "Jeff the Land Shark", role: "S" },
+  { name: "Jubilee", role: "S" },
+  { name: "Loki", role: "S" },
+  { name: "Luna Snow", role: "S" },
+  { name: "Mantis", role: "S" },
+  { name: "Nightcrawler", role: "S" },
+  { name: "Rocket Raccoon", role: "S" },
+  { name: "Ultron", role: "S" },
+  { name: "White Fox", role: "S" },
+];
+
+// ─── Counter data ────────────────────────────────────────────────────────────
+// For each hero: ranked counters per role, best first. [name, why it works]
+// ─── Team-Ups ────────────────────────────────────────────────────────────────
+// Every hero picks ONE Team-Up from their own options; it works solo at base strength and
+// gets an enhanced effect if the partner is on the team. Names, partners and effect text are
+// verified against the per-hero Team-Up pages plus the Season 10 and 10.5 balance posts.
+// NOTE: no tracker publishes counter data split by active Team-Up, so the "counter shift"
+// notes are kit-derived, not measured.
+// boost: heroes from this hero's counter lists that get BETTER when this Team-Up is active.
+const TEAMUPS = {
+  "Spider-Man": [
+    { name: "Symbiote Bond", partner: "Venom",
+      effect: "Venom shares part of his symbiote: Spider-Man can turn it into spikes that damage and knock back nearby enemies. Enhanced: Touch of Klyntar tendrils continuously tether and damage enemies",
+      note: "A bigger close-range zone once he lands, but the dive that gets him there is unchanged. Peni's mines and Luna's freeze still catch him on approach — just don't stand in the spike ring when he arrives.",
+      boost: ["Peni Parker", "Luna Snow"] },
+    { name: "Parker Power-Up", partner: "Peni Parker",
+      effect: "Peni primes a Sticky Spider-Bomb he throws to damage enemies and tag them with Spider-Tracers (cooldown cut 15s → 10s in S10); if he holds it too long it blows up on him and recharges his Web-Clusters. Enhanced: upgraded tracers grant him Bonus Health when detonated",
+      note: "The tracer loop feeds him health in extended skirmishes, so don't trade attrition with him. Scarlet Witch's lock-on and The Punisher's hitscan end the skirmish before the loop pays off.",
+      boost: ["Scarlet Witch", "The Punisher"] },
+  ],
+  "Jubilee": [
+    { name: "Hellfire Sparks", partner: "The Hood",
+      effect: "With enhanced Attack Speed, Energy Plasmoids become a hitscan attack that self-heals on hit and can crit. With The Hood the Void Magic Mark never clears, so she can keep the hitscan form indefinitely",
+      note: "Hitscan plus self-heal makes her much harder to out-trade at range, but she's still a Strategist. Black Panther and Spider-Man dives remain the answer — commit before the self-heal stacks up.",
+      boost: ["Black Panther", "Spider-Man"] },
+    { name: "Vampiric Kin", partner: "Blade",
+      effect: "Deploys a Vampiric Field: allies inside gain Life Steal when attacking. Enhanced: allies in the field also get Continuous Healing (10.5 adds 15/s over 6s to nearby allies; S11: Lifesteal increased)",
+      note: "The field is stationary, so it only pays off while allies stay inside it. Mantis sleep and Luna freeze on the lifesteal carrier switch it off, and displacement wastes the whole field.",
+      boost: ["Mantis", "Luna Snow"] },
+  ],
+  "Invisible Woman": [
+    { name: "United Siblings", partner: "Human Torch",
+      effect: "Flame Shield on a targeted ally blocks damage, heals over time, boosts teammate projectiles shot through it and Slows enemies passing through. Enhanced: larger radius and much higher shield value (11.5: Flame Shield 300 → 225, enhanced 400 → 300, damage boost 20% → 12%)",
+      note: "Poking into the shield now feeds her team. Go around or through — Iron Fist's tracking punches and committed dives ignore the shield wall entirely.",
+      boost: ["Iron Fist", "Psylocke"] },
+    { name: "First Family", partner: "Mister Fantastic",
+      effect: "She and nearby allies turn Invisible with healing and a Speed Boost; it ends on damage or timer and re-enters after disengaging (11.5: stealth return 1s → 0.6s). Enhanced: stronger healing and speed, longer Invisible state",
+      note: "A group escape tool, not extra durability. Area damage pops the invisibility, and she's still the squishiest link — dive her the moment it breaks.",
+      boost: [] },
+  ],
+  "Iron Man": [
+    { name: "Gamma Charge", partner: "Hulk",
+      effect: "Armor Overdrive becomes Gamma Overdrive: a Gamma Shield plus much stronger Repulsor Blasts and Unibeams. Enhanced: Invincible Pulse Cannon generates a Gamma Shield and infuses the blast with radiation damage",
+      note: "A temporary shield soaks one-shot burst, so sustained lock-on and hitscan pressure pulls ahead — the counter list below swaps accordingly (kit-derived judgment, not measured). Wait out the overdrive window if you can't finish him inside it.",
+      boost: ["The Punisher"],
+      swaps: [{ r: "D", out: "Hawkeye", in: ["Scarlet Witch", "Sustained lock-on damage keeps pace through a temporary shield better than single burst arrows"] }] },
+    { name: "Thunder Overdrive", partner: "Thor",
+      effect: "Unibeam spawns a ring of volatile lightning that deals bonus damage near the beam's edge (10.5: outer ring 70 → 80/s). Enhanced: Armor Overdrive cooldown massively reduced",
+      note: "Overdrive comes around far more often, so track it and hold your CC and hitscan for the windows when he's out of it. Blind and freeze are worth more while he's committed to a Unibeam.",
+      boost: ["Cloak & Dagger", "Luna Snow"] },
+  ],
+  "Magneto": [
+    { name: "Metallic Chaos", partner: "Scarlet Witch",
+      effect: "Summons a Chaos Greatsword that damages enemies in front. Nerfed in S10: cooldown 12s → 18s, strike damage 85 → 80, enhanced Mag-Cannon shot 45 → 35",
+      note: "The greatsword now comes around far less often. Wolverine still shreds him and Venom still dives past his shield — this Team-Up barely changes the matchup.",
+      boost: [] },
+    { name: "Magnetic Resonance", partner: "Emma Frost",
+      effect: "Casts a magnetic projection that mimics his movement and ability casts from the enemy's perspective. Enhanced (10.5 buff): the projection hits for 50% damage (was 45%) and lasts 6s (was 5s)",
+      note: "The copy is misdirection — the real Magneto is still the one holding the bubble. Don't burn burst on the projection; wait for the real cast and hit the original with Wolverine or Scarlet Witch.",
+      boost: [] },
+  ],
+  "Angela": [
+    { name: "Odin's Unacknowledged", partner: "Loki",
+      effect: "Projects an Illusion forward that thrusts at enemies with Assassin's Charge, carrying struck enemies through the air. Loki's illusions can now take 150 damage (down from 250 in S10)",
+      note: "The illusion is a thin decoy that pops easily, and the real Angela is the squishy one. Mantis sleep and Luna freeze shut her down mid-thrust.",
+      boost: ["Mantis", "Luna Snow"] },
+    { name: "Asgardians of the Galaxy", partner: "Star-Lord",
+      effect: "Activation grants Reveal within a targeted area; activating again performs a slam that Grounds enemies hit",
+      note: "Grounded cancels dive and flight escapes, so stay out of the targeted area. It's a telegraphed two-step — Hela and The Punisher punish the walk-up before the slam lands.",
+      boost: [] },
+  ],
+  "Captain America": [
+    { name: "Voltaic Union", partner: "Thor",
+      effect: "Sentinel Strike becomes a piercing Lightning Shield: after two hits he launches it four times. Enhanced: each hit triggers an extra area burst. Duration 7s → 10s in S10 (and base health 300 → 350); 11.5: throw damage 45 → 50 and the shield now homes",
+      note: "A ten-second window of reliable poke, but he still has to close the gap. CC to interrupt the window is worth more now — Mantis sleep and Luna freeze catch him on the approach.",
+      boost: ["Mantis", "Luna Snow"] },
+    { name: "Stars Aligned", partner: "Winter Soldier",
+      effect: "Leaps to a teammate, giving both Bonus Health and redirecting part of the ally's incoming damage to himself. Enhanced: they charge each other and slam together, giving nearby allies Bonus Health and Movement Speed",
+      note: "The leap is a committed gap-close in the open — CC it. Emma Frost's lockdown and Hulk's smash punish the landing hard.",
+      boost: ["Emma Frost", "Hulk"] },
+  ],
+  "Devil Dinosaur": [
+    { name: "Surf & Turf", partner: "Jeff the Land Shark",
+      effect: "Impact Beam becomes a frontal water spray that damages enemies and heals teammates. Enhanced: Jeff rides on his head, both gain damage reduction and Continuous Healing",
+      note: "Healing and flat reduction blunt burst, but percent-health damage ignores flat reduction. Wolverine's stacks whittle him down at the same rate (base health 850 → 825 in 10.5).",
+      boost: ["Wolverine"] },
+    { name: "Primal Punishment", partner: "The Punisher",
+      effect: "Primal Bite is replaced by two magnetic cannons that fire forward. Enhanced: The Punisher can ride him with damage reduction while Devil Dinosaur absorbs part of the damage dealt to him (projectile speed 120 → 150 in S10; S11: cooldown increased)",
+      note: "More ranged chip, same lumbering hitbox. Out-mobility him — Magik's portals and Storm's flight dodge the grab and burst him down before the cannons matter.",
+      boost: ["Magik", "Storm"] },
+  ],
+  "Doctor Strange": [
+    { name: "Gamma Maelstrom", partner: "Hulk",
+      effect: "Maelstrom of Madness charges much faster and loses its Anti-Heal curse. Enhanced: releasing it retains some energy and stored Gamma energy doesn't decay. S10: the spell field no longer loses damage falloff; S11: the minimum energy retained on release is reduced; 11.5: Maelstrom of Madness conversion cut 1.3 → 1.2 per Dark Magic",
+      note: "Less time to react before the ult drops, and no anti-heal to blunt your sustain. Mantis sleep and Luna freeze are your real answers.",
+      boost: ["Mantis", "Luna Snow"] },
+    { name: "Psionic Vortex", partner: "Invisible Woman",
+      effect: "Maelstrom becomes Psionic Vortex, launching enemies toward him; Shield of the Seraphim gains more shield. Enhanced: damage dealt by the vortex gives him proportional Bonus Health (S11: the bonus shield is reduced, the vortex no longer gives allies Bonus Health, and the conversion into his Bonus Health is increased; 11.5: the same 1.3 → 1.2 Maelstrom conversion cut applies)",
+      note: "The health bump only matters once the vortex is live — burst or displace him before the cast. Wolverine and The Punisher punish him the instant the shield drops.",
+      boost: [] },
+    { name: "Vampiric Verses", partner: "Dracula",
+      effect: "New in 11.5. Shared with Dracula: his Vampiric Verses (C) fires five piercing blood swords that apply Corrosion. With Doctor Strange on the team, Dracula can recast it to recall the swords for a second hit that also applies Corrosion",
+      note: "The payoff belongs to Dracula, but it gives Strange's team a second damage lane. Peni Parker's mines and Blade's burst punish Dracula while he commits to the cast.",
+      boost: ["Blade", "Peni Parker"] },
+  ],
+  "Dracula": [
+    { name: "Vampiric Verses", partner: "Doctor Strange",
+      effect: "Active (C): launches five piercing blood swords that damage and apply Corrosion; they stop and spin at max range or on terrain. Enhanced with Doctor Strange: recasting recalls the swords, damaging and corroding everything in their path a second time",
+      note: "The swords are a telegraphed line, and the recall is the second hit — step out of the path rather than through it. Peni Parker's mines and Blade's burst punish him while he commits to the cast.",
+      boost: ["Blade", "Peni Parker"] },
+    { name: "Feast of Fangs", partner: "Wolverine",
+      effect: "Passive: below half Health he generates Blood for a short time. Enhanced with Wolverine: his Blood Crystal cap rises to 6 and he generates more Blood below half Health",
+      note: "He gets stronger as he gets hurt, so chip damage that doesn't finish him feeds the Blood loop. Commit to a burst kill rather than trading evenly — Blade and Hela delete him once the crystals are spent.",
+      boost: ["Blade", "Hela"] },
+  ],
+  "Emma Frost": [
+    { name: "Iced Out Diamond", partner: "Luna Snow",
+      effect: "Emma releases winter energy forward, dealing damage and Slow. Enhanced: Zero Diamond — frost in front of her forms a barrier that blocks enemy attacks and movement. S10: base health 650 → 675, Pulse range 18 → 20m; S11: the Zero Diamond shield is reduced",
+      note: "The barrier only covers her front, so don't shoot into it — approach from the side or over it. Hela and Hawkeye punish the slow walk-up, and the Slow is the only real new sting.",
+      boost: ["Hela", "Hawkeye"] },
+    { name: "Spirit Breaker", partner: "Mantis",
+      effect: "Damaging the summoned Soul Crystal converts it into Bonus Health for her",
+      note: "It's a sustain tool, not an escape — she still has to commit to the crystal first. Invisible Woman's push and Loki's clone baits deny that setup before the bonus health matters.",
+      boost: [] },
+  ],
+  "Groot": [
+    { name: "Wild Wall", partner: "Mantis",
+      effect: "Summons a Wild Wall that gives allies in range Continuous Healing and Bonus Health (S10: Ironwood Wall Bonus Health 40 → 50; S11: the wall is affected by the Flora Colossus passive)",
+      note: "Wall plus heal zone makes holding the chokepoint sticky. Go around instead of punching through — Venom diving what's behind it is even better than usual.",
+      boost: ["Venom"] },
+    { name: "Bubble Buddies", partner: "Jeff the Land Shark",
+      effect: "Retreat inside a Bubble Shield to become Invincible with self-targeted Continuous Healing (11.5: barrier 400 → 350)",
+      note: "Invincible while bubbled, so there's nothing to shoot — wait it out. Luna's freeze and Mantis's sleep land the instant he pops back out.",
+      boost: ["Luna Snow", "Mantis"] },
+  ],
+  "Hulk": [
+    { name: "Savage Slam", partner: "Captain America",
+      effect: "Hulk leaps high and smashes the ground, damaging enemies and reducing his other cooldowns based on his remaining Health",
+      note: "The lower his health, the faster his cooldowns return, so chip damage that doesn't kill him can backfire. Commit to finishing him with Wolverine's shred or The Punisher's hitscan.",
+      boost: ["Wolverine", "The Punisher"] },
+    { name: "Gamma Fastball", partner: "Wolverine",
+      effect: "Entering Furious grants Speed and Attack Speed (25% with Wolverine, up from 20% in 10.5) and unlocks Dances With Werewolves: Unstoppable when health falls to a threshold (now 400, was 300; cooldown 60s → 45s)",
+      note: "Unstoppable ignores crowd control, so Mantis sleep and Luna freeze won't land during it. Bait the threshold out, then lock him down, or burst him through it — Wolverine and The Punisher still do the most.",
+      boost: ["Wolverine", "The Punisher"] },
+  ],
+  "Peni Parker": [
+    { name: "Vibranium Mech", partner: "Black Panther",
+      effect: "Briefly boosts Cyber-Web Cluster attack speed and damage (cooldown 20s → 15s in S10). Enhanced: a frontal Vibranium Shield and lower Vibranium Energy cost",
+      note: "The shield only covers what's in front of her — it does nothing about the sky. Iron Man flies clean over the web network, shield or no shield.",
+      boost: ["Iron Man"] },
+    { name: "Rocket Network", partner: "Rocket Raccoon",
+      effect: "Deploys an Armored Spider-Nest (11.5: health 250 → 200) that periodically drops Spider-Drones and Armor Packs (Bonus Health). Enhanced: the nest regenerates its own Health and Rocket's B.R.B. spawns Cyber-Webs, Spider-Drones and Arachno-Mines",
+      note: "A denser, self-repairing nest is more mines to trigger, not a smarter one. Squirrel Girl's bouncing AoE clears the field from safety, and there's simply more for it to detonate.",
+      boost: ["Squirrel Girl"] },
+  ],
+  "Rogue": [
+    { name: "Mr. & Mrs. X", partner: "Gambit",
+      effect: "After activation every attack triggers a kinetic explosion that damages nearby enemies and heals nearby allies. Enhanced: she stays permanently locked in the Hearts as One state (S11: cooldown, damage and healing all reduced)",
+      note: "The self-sustain (trimmed in S11) still makes raw burst less reliable. Mantis sleep and Luna freeze end the engage outright instead of racing a damage check she can out-heal.",
+      boost: ["Mantis", "Luna Snow"] },
+    { name: "Explosive Entanglement", partner: "Magneto",
+      effect: "A magnetic field drastically boosts Defensive Stance's damage reduction and converts absorbed damage into Southern Brawl damage. Enhanced: Southern Brawl knocks back, with bonus damage into walls",
+      note: "She has to stand still in the stance for any of it to matter. Winter Soldier's hook pulls her out before the reduction or the payoff kicks in.",
+      boost: ["Winter Soldier"] },
+    { name: "Protective Siblings", partner: "Nightcrawler",
+      effect: "New in Season 11. Active (C, 15s cooldown) ability shared with Nightcrawler: he vanishes, releases energy that damages enemies and heals nearby allies, then slams down for area damage and a Slow. With Rogue on the team, the energy is recalled after the slam for more damage and healing and pulls enemies toward him",
+      note: "The payoff belongs to Nightcrawler, but it makes Rogue's team harder to dive through. Peni Parker's mines and Emma Frost's CC punish the landing, and The Thing's Yancy Street Charge or Namor's ult stop the teleport out.",
+      boost: ["Peni Parker", "Emma Frost", "The Thing"] },
+  ],
+  "The Thing": [
+    { name: "Two-In-One", partner: "Human Torch",
+      effect: "Enhanced state: fists engulfed in flames — Rocky Jab gains splash and Stone Haymaker explodes in a frontal cone. Enhanced: Human Torch can lift and slam him down, stunning enemies and starting the flaming state. S10: cooldown 15s → 18s, duration 10s → 8s",
+      note: "The window is shorter and rarer after the S10 nerf. Splash punishes clumped teams, but he's still grounded — Storm stays untouchable overhead.",
+      boost: [] },
+    { name: "Unbreakable Forces", partner: "Invisible Woman",
+      effect: "Generates Psionic Armor giving Bonus Health that scales with missing Health. Enhanced: area healing pulses for allies as he takes damage and the conversion ratio rises (10.5: cooldown 20s → 15s, pulse at 125 damage instead of 150)",
+      note: "Flat armor and pulse healing don't slow percent-based shred. Wolverine tears through the extra layer at the same rate as everything else.",
+      boost: ["Wolverine"] },
+  ],
+  "Thor": [
+    { name: "Ragnarok Rebirth", partner: "Hela",
+      effect: "Fatal damage no longer defeats him immediately: he gets a decaying pool of Bonus Health, and if he takes part in a KO during that window he resurrects with a small amount of Health",
+      note: "Lethal damage doesn't end him — only a KO during the window brings him back. Stay out of his reach or CC him until the pool decays; Groot's walls and Luna's freeze deny the KO.",
+      boost: ["Groot", "Luna Snow"] },
+    { name: "Divine Armory", partner: "Angela",
+      effect: "Hurls a Thunder Spear that restores Thorforce for each enemy struck; he can then leap to the explosion for a second wave of damage (cooldown 20s → 15s in S10)",
+      note: "Spear then leap is a two-step engage, and the leap lands in your team. Wolverine and Hela punish the landing, so don't stack in the blast.",
+      boost: ["Wolverine", "Hela"] },
+  ],
+  "Venom": [
+    { name: "Blood Leech", partner: "Blade",
+      effect: "While tethered, continuously siphons health from every linked target, restoring Venom's Health",
+      note: "Flat lifesteal doesn't stop percent damage. Wolverine and Scarlet Witch's lock-on still melt his health bar at the same rate regardless of what he's draining back.",
+      boost: ["Wolverine", "Scarlet Witch"] },
+    { name: "Abyssal Flames", partner: "Phoenix",
+      effect: "Ignites the symbiote with Phoenix Flames for a duration, replacing Dark Predation with a sweeping Phoenix Touch frontal slash",
+      note: "A bigger frontal swing doesn't change the fact that he has to swing in. Mantis sleep and Luna freeze stop him before the slash connects.",
+      boost: ["Mantis", "Luna Snow"] },
+  ],
+  "Black Cat": [
+    { name: "Feline Alliance", partner: "Black Panther",
+      effect: "Damage taken builds Vibranium Energy; at a threshold she unleashes an explosion that damages and knocks back, with a brief Speed Boost and Bonus Health. Enhanced: no threshold — triggerable any time. S10: hitting enemies with it restores 50 Fortune each (cap 100); S11: Bonus Health, Fortune per enemy hit and the Fortune cap are all increased",
+      note: "It's a panic button on a shorter leash now. Phantom Pursuit also lost its invincibility in S10 (now 50% damage reduction and Unstoppable), so catch her before she commits — Emma Frost and Luna's freeze can't land mid-cast.",
+      boost: ["Emma Frost", "Luna Snow"] },
+    { name: "Binding Ties", partner: "Spider-Man",
+      effect: "Turn of Fortune becomes Spider-Web Grapple (2 charges): it steals Fortune and applies a Spider-Tracer, and tagged enemies take bonus damage from her other abilities. Enhanced: grappling an already-tagged enemy immobilizes them",
+      note: "The root only matters if she lands the first tag and survives to land the second. Winter Soldier's hook and The Punisher's hitscan break the sequence before it starts.",
+      boost: ["Winter Soldier", "The Punisher"] },
+  ],
+  "Black Panther": [
+    { name: "Damisa-Yao", partner: "Storm",
+      effect: "Triggers the elemental power in his armor, damaging and Slowing surrounding enemies and attaching Vibranium Marks. Enhanced: enemies in range are launched toward him",
+      note: "The pull only fires if his combo actually connects, and he still has to dash in to start it. Peni Parker's mines punish that entry as hard as before.",
+      boost: ["Peni Parker"] },
+    { name: "Dimensional Shortcut", partner: "Magik",
+      effect: "A Limbo stepping disc returns him to where he was a few seconds ago with Bonus Health; when the teleport ends the disc collapses, damaging nearby enemies and applying Vibranium Marks. Enhanced: the teleport can be manually canceled mid-transit",
+      note: "A built-in reset button, so don't chase him into the dash — let him come back to you. Peni's mines and Emma Frost's CC still catch the re-engage.",
+      boost: [] },
+  ],
+  "Black Widow": [
+    { name: "Allied Agents", partner: "Hawkeye",
+      effect: "Hits build Focus; at three stacks she enters a Focused state where her next shot gets Hunter's Sight. Enhanced: a critical hit keeps Focused from expiring, so enhanced fire continues until a crit is missed (S11: Focused-state damage also gives her Bonus Health, and fewer Focus stacks are needed)",
+      note: "The chain only holds together while she keeps landing crits uninterrupted. Spider-Man and Black Panther breaking her line of sight stops it before it starts (Assassin's Focus ult cost 2800 → 3100 in S10).",
+      boost: ["Spider-Man", "Black Panther"] },
+    { name: "Burning Bullets", partner: "Phoenix",
+      effect: "Red Room Rifle gets a Fire Rate Boost and Plasma Cannon becomes a no-charge hitscan laser. Enhanced: Plasma Cannon gains a second charge (S11: Electro-Plasma Blast damage further increased)",
+      note: "More chip damage, not more survivability. Psylocke's stealth-burst approach ends her before she spends either charge.",
+      boost: ["Psylocke"] },
+  ],
+  "Blade": [
+    { name: "Blade of Khonshu", partner: "Moon Knight",
+      effect: "A heavy forward cleave with a short dash, then four slashes that each send a bouncing Darkmoon Blade",
+      note: "The dash is still the tell — more projectiles don't change that. Hela pokes him out before the dash reaches her, extra blades and all.",
+      boost: [] },
+    { name: "Bleed For Battle", partner: "Captain America",
+      effect: "Bloodline Awakening stacks build as he takes damage; this Team-Up raises the maximum stack count (+2, enhanced +4 after the S10 buff)",
+      note: "More stacks mean a bigger comeback the longer you trade attrition into him. Burst him before he stacks — Hela and Hawkeye delete him on the same predictable approach.",
+      boost: ["Hela", "Hawkeye"] },
+  ],
+  "The Punisher": [
+    { name: "Ammo Overload", partner: "Rocket Raccoon",
+      effect: "Throws an Ammo Overload Device; inside its range he gets Faster Firing. Enhanced: Infinite Ammo",
+      note: "Longer turret uptime means he's parked in the open longer, not harder to reach. Spider-Man and Black Panther still close and delete the immobile turret.",
+      boost: ["Spider-Man", "Black Panther"] },
+    { name: "Bestial Hunt", partner: "Daredevil",
+      effect: "Fires piercing bullets carrying a Damage Boost (11.5: piercing round 20 → 21). Enhanced: the bullets break summoned walls and shields faster",
+      note: "Chipping through shields is new — dodging a dive isn't. He still has to stand still and aim, so the turret-punish plan barely changes.",
+      boost: [] },
+  ],
+  "Winter Soldier": [
+    { name: "Timeless Veterans", partner: "The Punisher",
+      effect: "Unlocks Burst Spike: the bionic arm fires a forward electric blast that damages and knocks back enemies (S10: Tainted Voltage recovery 5s → 6s, slow 35% → 25%)",
+      note: "More payoff on the hook doesn't make the hook safer to throw. Hela and Hawkeye outrange it, and Emma Frost's lockdown punishes the commitment.",
+      boost: ["Hela", "Hawkeye"] },
+    { name: "Expert Instinct", partner: "Elsa Bloodstone",
+      effect: "Securing or joining a KO grants a stack of Culling Instinct that shortens his other cooldowns; stacks are lost on defeat. Enhanced: Ceaseless Charge grants 55 Bonus Health (was 70 in S10)",
+      note: "The snowball needs kills to start rolling — deny him the first one. Hela and Hawkeye pick him off from beyond hook range before he stacks.",
+      boost: ["Hela", "Hawkeye"] },
+  ],
+  "Wolverine": [
+    { name: "Blast Slash", partner: "Cyclops",
+      effect: "Widens the reach of Savage Claw and Berserk Claw Strike; Kinetic Claws replace Vicious Rampage with a short lunge into a burst of slashes. Enhanced: Blast Slash is permanently active (percent damage per Rage 0.01% → 0.012%)",
+      note: "It extends his reach a little, not his class. Hela and Storm keep him outside real threat range — he's still melee-only.",
+      boost: ["Hela", "Storm"] },
+    { name: "Pair of Threes", partner: "Gambit",
+      effect: "Kinetic Enhancement: higher Movement Speed and a Jump Boost, and attacks tag enemies with Kinetic Particles that detonate for bonus damage. Enhanced: Continuous Healing for the whole duration (S10: Regenerative Healing Factor gives a fixed 300 Bonus Health)",
+      note: "The healing only runs while the ability is active — interrupt the leap that starts it. Emma Frost's CC and The Thing's suppression stop him before the window opens.",
+      boost: ["Emma Frost", "The Thing"] },
+    { name: "Feast of Fangs", partner: "Dracula",
+      effect: "New in 11.5. Shared with Dracula: below half Health he generates Blood for a short time. With Wolverine on the team, Dracula's Blood Crystal cap rises to 6 and he generates more Blood below half Health",
+      note: "It makes a damaged Dracula harder to finish, not Wolverine himself. Commit to a burst kill — Blade and Hela delete him once the crystals are spent.",
+      boost: ["Blade", "Hela"] },
+  ],
+  "Cyclops": [
+    { name: "Slim & Red", partner: "Phoenix",
+      effect: "Ricochet Force ignites enemies with the Phoenix Force (burn over time; 11.5: burn 14/s → 10/s); hitting an ignited target with Optic Blast or Concussive Beam bursts part of the remaining burn. Enhanced: Spark detonations reduce Ricochet Force's cooldown",
+      note: "Bigger numbers at range don't fix his lack of an escape. Spider-Man and Black Panther still close on him just as fast (Ruby Rage ult cost 3700 → 3400 in 10.5).",
+      boost: ["Spider-Man", "Black Panther"] },
+    { name: "Kinetic Kin", partner: "Gambit",
+      effect: "Releases stored kinetic energy into an enhanced state with much higher movement speed and jump height (10.5: duration 6s → 8s). Enhanced: Optic Blast and Concussive Beam fire faster (11.5: +12% Optic Blast and +8% Concussive Beam attack speed)",
+      note: "A longer mobility window lets him kite a dive, so close the gap before he activates it. Spider-Man and Black Panther still get there first.",
+      boost: ["Spider-Man", "Black Panther"] },
+  ],
+  "Daredevil": [
+    { name: "Comprehensive Defense", partner: "Iron Fist",
+      effect: "Objection! is enhanced: whirling billy clubs damage all enemies in range and deflect Projectiles from every direction, recovering Fury on a successful deflect",
+      note: "The deflect only stops projectiles, not hitscan. The Punisher's rifle and Hela's beam land clean through it.",
+      boost: ["The Punisher", "Hela"] },
+    { name: "Devilish Affair", partner: "Black Widow",
+      effect: "Devil's Chain swings in a criss-cross pattern, damaging enemies in front and Slowing them (11.5: Slow 40% → 25%)",
+      note: "Slowing chain at melee range — kill him at range or CC him before he commits. Emma Frost's CC catches him as soon as he starts the aggression.",
+      boost: ["Emma Frost"] },
+  ],
+  "Deadpool": [
+    { name: "Gumbo Chimichangas", partner: "Gambit",
+      effect: "A forward leap that scatters a ring of kinetically charged chimichangas on landing. Enhanced: the blast Stuns enemies in the radius (11.5: the dash is slightly faster)",
+      note: "A stun on landing raises the stakes for anyone caught in range. Stopping him before he lands is cleanest — The Thing's suppression denies the dive outright.",
+      boost: ["The Thing"] },
+    { name: "Hel-Yeah, Honey", partner: "Hela",
+      effect: "Weapons can be upgraded one extra time (Level 3 Desert Eagles pierce with homing bubbles; Level 3 Katanas inject percentage true damage). Enhanced: both weapons can be upgraded. S10: Every Upgrade! needs 25% less XP",
+      note: "He levels faster now, so deny early fights. His range problem is unchanged — Hela, Iron Man and Black Widow outrange every weapon tier.",
+      boost: [] },
+  ],
+  "Elsa Bloodstone": [
+    { name: "Prehistoric Trap", partner: "Devil Dinosaur",
+      effect: "After placing a Smoky Snare, Diablo watches the area and Immobilizes and damages approaching enemies, plus a lethal gas for area damage. Enhanced: she can store and deploy two snares (10.5: cooldown 12s → 15s; S11: she loses one ability charge and Smoky Snare's cooldown is reduced)",
+      note: "Traps still need time to set and enemies to walk into them. Emma Frost catching her before the snares are down denies twice the setup.",
+      boost: ["Emma Frost"] },
+    { name: "Loudmouth Mercs", partner: "Deadpool",
+      effect: "Living Bullet becomes special rounds that Taunt, Slow and damage nearby enemies over time; the auto-recall heals her and raises her Inherited Instinct cap by one block. Enhanced: significantly faster Instinct gain",
+      note: "A faster ramp shortens the window to stop her before she snowballs. Hawkeye deleting her at low Instinct is worth more now that low doesn't last long.",
+      boost: ["Hawkeye"] },
+  ],
+  "Hawkeye": [
+    { name: "Moonlit Slash", partner: "Cloak & Dagger",
+      effect: "Crescent Slash becomes Moonlit Slash, a radiant slash that heals and boosts healing for allies while damaging enemies and applying Vulnerability (10.5: it also heals him for the healing it deals)",
+      note: "More ranged pressure doesn't help him survive someone standing next to him. Spider-Man and Black Panther close the gap in a second — snipers hate that no matter what the slash does.",
+      boost: [] },
+    { name: "Senbonzakura Strike", partner: "Psylocke",
+      effect: "Blast Arrow becomes Psionic Arrow: while drawn he can bank extra arrows, then release them in rapid sequence (10.5: single arrow 32 → 33)",
+      note: "Banking a volley lengthens his draw time. Spider-Man closing the distance during the charge denies the payoff before a single arrow flies.",
+      boost: ["Spider-Man"] },
+  ],
+  "Iron Fist": [
+    { name: "Kumiho Palm", partner: "White Fox",
+      effect: "Hitting an enemy with Yat Jee Chung Kuen heals nearby allies",
+      note: "The healing rides on his punch chain, so interrupting the chain turns it off. Luna's freeze strands him mid-combo (S10.5: strikes 35 → 38 damage, Living Chi cost 3400 → 3100).",
+      boost: ["Luna Snow"] },
+    { name: "Iron & Stone", partner: "The Thing",
+      effect: "A powerful uppercut Launches enemies up, then chains into a sweeping leg-sweep follow-up (10.5: the follow-up chains without The Thing present; cooldown 8s → 12s)",
+      note: "It's still a melee combo — an extra hit doesn't change reach. Namor's squids melt him mid-animation regardless of how many hits are chained.",
+      boost: [] },
+  ],
+  "Magik": [
+    { name: "Chain of Cyttorak", partner: "Doctor Strange",
+      effect: "Chain of Cyttorak tethers two enemies and drags both to the same spot. Enhanced: it tethers multiple enemies, pulling the whole group to one point",
+      note: "A single-target CC turning into a group pull raises the stakes of letting her get there. Emma Frost catching her between portal hops and The Thing's suppression matter far more.",
+      boost: ["Emma Frost", "The Thing"] },
+    { name: "Void Pentagram", partner: "The Hood",
+      effect: "Casting Stepping Discs inside a Hellish Magic Circle refunds energy, and each use summons a Limbo Demon. Enhanced: demons get more Health and range — nerfed in S10 (cooldown 15s → 20s, bonus demon health 100 → 25)",
+      note: "More demons are more pressure to clear, but each disc entry is still the same tell. Peni Parker's mines punish every stepping-disc engage.",
+      boost: ["Peni Parker"] },
+    { name: "Demon Disciple", partner: "Nightcrawler",
+      effect: "New in Season 11. Passive shared with Nightcrawler: each warp leaves a spell field that damages enemies and heals allies. With Magik on the team, every warp also grants him Bonus Health",
+      note: "A teleport-heavy duo means constant fields underfoot. Kill the Strategist, not the Duelist — Winter Soldier's hook and Peni Parker's mines catch him mid-warp.",
+      boost: ["Winter Soldier", "Peni Parker"] },
+  ],
+  "Mister Fantastic": [
+    { name: "Fantastic Amplifier", partner: "Rocket Raccoon",
+      effect: "Raises his maximum Elasticity and lets him enter Inflation State. Enhanced: Brainiac Bounce Launches enemies it hits",
+      note: "A launch adds control, not range. Hela and Storm still chip the inflated form down from outside his reach.",
+      boost: [] },
+    { name: "Clobberin' Research Dept.", partner: "The Thing",
+      effect: "Toggle brawler stance on and off: Stretch Punch becomes a faster-charging Brawling Punch (0.75s to full, 65 uncharged, no Launch at full charge after S10) and hits grant Bonus Health (11.5: max-charge damage 100 → 90, Bonus Health 75 → 50, range 20m → 15m). Enhanced: Distended Grip becomes a charged Distended Hammer that Launches at full charge",
+      note: "The toggle lets him switch stance when pressured, but the charge-up is committed. Hela's poke pops his elastic health bar before he closes the distance.",
+      boost: ["Hela"] },
+  ],
+  "Moon Knight": [
+    { name: "Luminous Moon", partner: "Cloak & Dagger",
+      effect: "Enters Phased state and dashes forward, then emits a healing wave that heals him and nearby allies. Enhanced: longer Phased state and dash, larger and stronger wave",
+      note: "A bigger heal wave doesn't help him survive being caught. Venom and Spider-Man dives fold him the same way regardless of dash distance.",
+      boost: [] },
+    { name: "Blood Moon", partner: "Elsa Bloodstone",
+      effect: "Deploys an Ankh Trap; triggering it summons a Talon of Khonshu that Launches enemies toward its center. Enhanced: multiple Talons bombard the area",
+      note: "A bigger payoff for the trap means a bigger reason to deny the setup. Spider-Man getting on top of him before an ankh lands is worth more than ever.",
+      boost: ["Spider-Man"] },
+  ],
+  "Namor": [
+    { name: "Chilling Charisma", partner: "Luna Snow",
+      effect: "Replaces Monstro Spawn with Frozen Spawn — same damage, plus a Slow on hit (15% for 1s)",
+      note: "A slowing turret is still a turret — it has to be summoned and left standing. Hela out-ranging him and one-shotting the spawns is the cleanest answer, slow or not.",
+      boost: ["Hela"] },
+    { name: "Gamma Monstro", partner: "Hulk",
+      effect: "Summons an extra Gamma Monstro that damages the nearest enemy and speeds up on crits; Wrath of the Seven Seas hits make it fire a beam. Enhanced: Blessing of the Deep creates a water barrier that speeds its cooldown and boosts its damage (S10: cooldown 30s → 25s)",
+      note: "More pets on the field is more pets to clear, not a harder problem. The Punisher deletes squids and Monstros alike while out-poking Namor himself.",
+      boost: ["The Punisher"] },
+  ],
+  "Phoenix": [
+    { name: "Circle of Life", partner: "Hela",
+      effect: "Psionic Detonation becomes Phoenix Netherfire: a Telekinetic Mark, a small stunning blast, then two larger blasts, every blast inflicting Sparks. Enhanced: multiple Spark stacks per blast (10.5: cooldown 12s → 10s; 11.5: Healing Reduction removed from Circle of Life, first-stage damage 15 → 20, Netherfire cooldown 10s → 8s)",
+      note: "A bigger burst combo is still a telegraphed one. Emma Frost's CC punishing her predictable windows matters just as much when the payoff for landing it is larger.",
+      boost: ["Emma Frost"] },
+    { name: "Telekinetic Beatdown", partner: "Rogue",
+      effect: "Fires a telekinetic shockwave; if it lands, the Phoenix Force rushes the target and punches, blinking between nearby targets, Sparking each and healing Phoenix. Enhanced: wider shockwave and larger detection range",
+      note: "The beatdown still needs the shockwave to land first. Mantis sleeping her before it connects shuts the sequence down.",
+      boost: ["Mantis"] },
+  ],
+  "Psylocke": [
+    { name: "Light & Dark Darts", partner: "Cloak & Dagger",
+      effect: "Releases a ring of Light Darts in all directions that damages enemies and heals her on impact, leaving a Shadow Domain behind",
+      note: "The healing ring needs close range and a stealth reveal to start. Namor's squids find her through stealth and dashes exactly as reliably as before.",
+      boost: ["Namor"] },
+    { name: "Mental Projection", partner: "Emma Frost",
+      effect: "Creates an illusory projection that auto-dashes forward with Psi-Blade Dash while she enters Stealth; if she attacks, the illusion mimics her strikes",
+      note: "The illusion makes the real position harder to read, but she's still a stealth diver. Winter Soldier's hook catches her mid-dash before she's committed.",
+      boost: ["Winter Soldier"] },
+  ],
+  "Scarlet Witch": [
+    { name: "Sorcerers Supreme", partner: "Doctor Strange",
+      effect: "8s cooldown, 8s duration: Chthonian Burst is replaced by Mystic Burst, firing magic missiles at no energy cost. Enhanced: becomes a toggle. (S10 rework: Chthonian Burst DPS 160 → 200; 10.5: burst damage 40 → 35)",
+      note: "Free-fire missiles mean she never runs dry mid-fight, so burst her down while Mystic Burst is up. Hela and Hawkeye punish the slow, floaty frame.",
+      boost: ["Hela", "Hawkeye"] },
+    { name: "Hex Fireworks", partner: "Jubilee",
+      effect: "Infuses Dark Seal into a Plasmoid Seal; pressing again detonates the fireworks for damage and Vulnerability. Enhanced: constant healing while using Mystic Projection (S10 nerf: 42 → 30/s)",
+      note: "Her Chaos Marks now convert damage to Bonus Health, so don't fight her in a drawn-out duel. Cloak & Dagger's blind still breaks her lock-on and Mantis's sleep ends the ult.",
+      boost: ["Cloak & Dagger", "Mantis"] },
+  ],
+  "Squirrel Girl": [
+    { name: "Squirrel Missile", partner: "Iron Man",
+      effect: "Gains Squirrel Missile: a squirrel rides Iron Man's glove as a homing missile and explodes on hit. Enhanced: Squirrel Blockade also fires a Squirrel Missile",
+      note: "A second projectile is more spam to punish, not a new answer to being caught. Spider-Man and Hela still reach her with no real defense waiting.",
+      boost: ["Spider-Man", "Hela"] },
+    { name: "ESU Alumnus", partner: "Spider-Man",
+      effect: "Spider-Man gives her a web bomb (Webbed Acorn) that explodes on contact, briefly Slowing and damaging enemies. Enhanced: more Web Fluid and a sticky Web Area with a continuous Slow that becomes a Stun if they linger",
+      note: "The zone control needs the acorn to land first. Hela's hitscan and Spider-Man's dive reach her before the web field has anyone to trap.",
+      boost: [] },
+  ],
+  "Star-Lord": [
+    { name: "Flora Munitions", partner: "Groot",
+      effect: "Tosses Twisted Thorn Seeds that sprout Thorn Snares; enemies stepping on them take damage and are Rooted. Enhanced: more snares and higher trigger damage",
+      note: "Root is the sting — walk around the snares instead of through them. Winter Soldier's hook still ends a dodge-roll mid-animation however many thorns are down.",
+      boost: ["Winter Soldier"] },
+    { name: "Star-Soul", partner: "Adam Warlock",
+      effect: "Places a Telekinetic Beacon he can teleport back to from anywhere; on defeat he cocoons and respawns at the beacon. Enhanced: KO participation reduces the beacon's cooldown",
+      note: "A kill at range doesn't remove him — he comes back where the beacon sits, so control that spot. Hela still out-duels him and Mantis's sleep cancels Galactic Legend.",
+      boost: [] },
+  ],
+  "Storm": [
+    { name: "Gods of Thunder", partner: "Thor",
+      effect: "Wind Blade is upgraded into a hitscan beam that detonates on hit",
+      note: "Guaranteed hits make her more dangerous to everyone else, but not any harder to hit back. The Punisher and Hela still delete the slow-moving weather goddess out of the air.",
+      boost: [] },
+    { name: "Jaws of Fate", partner: "Jeff the Land Shark",
+      effect: "Unleashes a torrential downpour that continuously heals her and teammates; Jeff can swim in Omega Hurricane for a localized Jeff-nado",
+      note: "A bigger ult payoff raises the cost of letting it ramp. Mantis sleeping her before the ult starts and Luna's freeze mid-spin both deny more now.",
+      boost: ["Mantis", "Luna Snow"] },
+  ],
+  "Adam Warlock": [
+    { name: "Cosmic Cyclone", partner: "Storm",
+      effect: "Teammates linked by Soul Bond receive a Speed Boost. Enhanced: linked teammates also gain a Damage Boost (S11: the speed boost is increased)",
+      note: "More value from staying alive makes killing him worth more too. Spider-Man's punish on his low mobility is still a free meal every dive.",
+      boost: ["Spider-Man"] },
+    { name: "Flawless Design", partner: "Ultron",
+      effect: "Cosmic Cluster now heals allies. Enhanced: it explodes on impact (10.5: a single cluster heals 18, was 16; the enhanced explosion field heals 7, was 5)",
+      note: "A healing burst on his poke doesn't give him a way to move. Black Panther still dashes onto him faster than Soul Bond can save him.",
+      boost: ["Black Panther"] },
+  ],
+  "Cloak & Dagger": [
+    { name: "Oblivion Shroud", partner: "The Hood",
+      effect: "Veils are warped by hellfire energy and stop after a set distance; enemy damage through the Veil of Light is weakened, and Veil of Darkness healing is subject to Healing Reduction. Enhanced: both veils widen and allies passing through gain a Damage Boost (S11: veil effects also knock enemies back along their path)",
+      note: "Wider veils are a bigger team tool, not a defensive upgrade for them personally. Psylocke's burst kills before the swap to Cloak.",
+      boost: ["Psylocke"] },
+    { name: "Frozen Haven", partner: "Luna Snow",
+      effect: "Encases herself in an absolute block of ice: strong protection but immobile, healable, and emitting a weak healing aura. Enhanced: the aura gets much stronger (S10: ice shield lasts 2s, was 2.5s)",
+      note: "Standing frozen in place is the cost. Iron Fist's tracking punches find them through the ice as easily as before.",
+      boost: ["Iron Fist"] },
+  ],
+  "Gambit": [
+    { name: "Favorable Odds", partner: "Magneto",
+      effect: "Throws two magnetic cards that explode on hit, launching enemies once, then repel and spin in place, healing allies and damaging enemies. Enhanced: poles reverse and the cards slam together for a second burst (S10: launches only once)",
+      note: "The full combo pays off best when it isn't interrupted. Spider-Man getting on him before a card charges shuts the whole thing down.",
+      boost: ["Spider-Man"] },
+    { name: "Sparkling Staff", partner: "Jubilee",
+      effect: "Twirls a firework-enhanced bo staff: sparks heal nearby allies, the staff damages close-range enemies and the spin blocks most projectiles (11.5: deflecting with it restores a card). Enhanced: Bayou Bash and Big Easy Impact each gain a Continuous Healing aura (10.5: 1.5s → 2s)",
+      note: "More sustain in melee range doesn't fix the setup he needs at mid-range first. Mantis sleeping him cancels the plays before the aura turns on.",
+      boost: ["Mantis"] },
+  ],
+  "Jeff the Land Shark": [
+    { name: "Guardian of the Deep", partner: "Venom",
+      effect: "Shoots healing tendrils: linked allies get Continuous Healing and excess healing converts into Bonus Health. Enhanced: the tendrils also lash nearby enemies for continuous damage",
+      note: "A little offense doesn't change his hitbox. Storm's area damage still clips the tiny shark constantly, tendrils or not.",
+      boost: [] },
+    { name: "Mr. Pool's Interdimensional Toy Box", partner: "Deadpool",
+      effect: "Spits out a Deadpool Plushie that continuously Taunts nearby enemies while spraying a healing mist on allies. Enhanced: a much stronger Taunt and damage to enemies in its radius",
+      note: "A meaner plushie is still a small, easy-to-hit target. Squirrel Girl's bouncing splash finds the shark wherever it hides.",
+      boost: ["Squirrel Girl"] },
+  ],
+  "Loki": [
+    { name: "Vibrant Vitality", partner: "Mantis",
+      effect: "Regeneration Domain used to grant allies in range a Damage Boost — S11 removed it",
+      note: "With the Damage Boost gone in S11 there's little left to punish here. Storm's constant area damage shreds his clones and exposes the real Loki (S10: Mystical Missile healing 10 → 15, stealth self-heal 20 → 30/s).",
+      boost: ["Storm"] },
+    { name: "Villain's Illusion", partner: "Hela",
+      effect: "Gains a new ability to target fallen heroes (friend or foe) and assume their form for a set time; he can't cast their Ultimate while transformed (S11: destroying an illusion adds cooldown to Doppelganger and Devious Exchange)",
+      note: "A copycat of whoever just died, minus their ult. Focus the unit that appeared out of a corpse. Storm's area damage and Mantis's sleep deal with it the same as ever.",
+      boost: ["Storm", "Mantis"] },
+  ],
+  "Luna Snow": [
+    { name: "Atlas Bond", partner: "White Fox",
+      effect: "Unleashes a spirit fox forward that damages enemies and heals allies in its path (S11: Charm removed, fox healing and damage increased). Enhanced: the fox returns automatically at max range. S10: summoning it no longer cleanses Luna",
+      note: "Her self-cleanse is gone, so crowd control sticks to her now. Mantis's sleep and Loki's tools land where they used to be wasted.",
+      boost: ["Mantis", "Loki"] },
+    { name: "Duality Dance", partner: "Adam Warlock",
+      effect: "Casts Soul Bond to tether everyone in range: attacking tethered enemies or healing linked allies restores her Health. Enhanced: crits with Light & Dark Ice reduce Absolute Zero and Ice Arts cooldowns (S11: healing conversion increased)",
+      note: "Faster cooldowns don't help if she's dead before using them. Black Panther's dash burst beats her self-sustain before any extra uptime matters.",
+      boost: ["Black Panther"] },
+  ],
+  "Mantis": [
+    { name: "Star Blossom", partner: "Star-Lord",
+      effect: "Recasting Healing Flower on a teammate with the effect enhances and spreads the healing aura (S10: healing 12 + 3% → 10 + 3% per second; enhanced 15 + 3.5% → 10 + 3.5%; Life Orb recharge 3s → 4s)",
+      note: "Healing got weaker in S10, and a bigger aura doesn't help her dodge a dive. Venom eats the sleep so allies don't, and Psylocke's stealth entry sidesteps the dart.",
+      boost: [] },
+    { name: "Vitality Pact", partner: "Adam Warlock",
+      effect: "On defeat she moves freely as a soul, healing nearby allies, and reforges her body at a chosen spot. Enhanced: Nature's Favor is stronger after Natural Anger, and the soul can forge a Soul Bond that heals over time and splits damage (S10: soul-form healing 5 → 30/s, radius 5 → 8m)",
+      note: "Her death isn't the end — the soul keeps healing, but she isn't casting sleep or anything offensive meanwhile. Black Panther's dash resets out-tempo her single CC either way.",
+      boost: ["Black Panther"] },
+  ],
+  "Nightcrawler": [
+    { name: "Protective Siblings", partner: "Rogue",
+      effect: "Active (C, 15s cooldown): he vanishes and releases energy that damages enemies and heals nearby allies, then slams down for area damage and a Slow. Enhanced with Rogue: the energy is recalled after the slam, dealing more damage and healing, and pulling enemies toward him",
+      note: "The combo ends with him landed in the middle of your team at 275 health. Wait out the recall, then burst him — Peni Parker's mines and Emma Frost's CC punish the landing, and The Thing's Yancy Street Charge or Namor's ult cut off the teleport out.",
+      boost: ["Peni Parker", "Emma Frost", "The Thing"] },
+    { name: "Demon Disciple", partner: "Magik",
+      effect: "Passive: every warp leaves a spell field that damages enemies and heals allies. Enhanced with Magik: each warp also grants him Bonus Health (11.5: the notes list a Hope & Soul self-heal nerf on the Magik Team-Up, 40 → 30)",
+      note: "More warps mean more fields and more Bonus Health, so the answer is to stop him teleporting. Winter Soldier's hook, Namor's spears and Peni Parker's mines all punish a warp-heavy dive.",
+      boost: ["Winter Soldier", "Namor", "Peni Parker"] },
+  ],
+  "Rocket Raccoon": [
+    { name: "Planet X Pals", partner: "Groot",
+      effect: "Bombard Mode launches Thorny Spores that deal continuous damage in a radius, heal allies and grant Bonus Health. Enhanced: he rides Groot's shoulders and the spore field lasts longer",
+      note: "Riding near a tank doesn't hide him from stealth. Psylocke finds him, bursts him and breaks the revive beacon regardless of who he stands next to.",
+      boost: ["Psylocke"] },
+    { name: "Mammalian Bond", partner: "Squirrel Girl",
+      effect: "Tosses augmented Vitality Acorns that heal teammates and reduce cooldowns, whether struck directly or picked up off the floor. Enhanced: more maximum charges",
+      note: "More charges means more healing across a fight, not a bigger hitbox. Storm's area damage catches the tiny raccoon along walls and ceilings as always.",
+      boost: ["Storm"] },
+  ],
+  "Ultron": [
+    { name: "Stark Protocol", partner: "Iron Man",
+      effect: "Encephalo-Ray upgrades to Nano-Ray, firing multiple damaging nano-projectiles. Enhanced: Imperative: Firewall fires homing missiles at enemies in range (S10: Firewall Bonus Health 65 → 40, now also heals Ultron 20/s for 3s)",
+      note: "More burst from the sky is still burst from the sky. Hela picking him off from spawn matters even more now that the missiles cost your team.",
+      boost: ["Hela"] },
+    { name: "SP//DR Sync", partner: "Peni Parker",
+      effect: "Applies Imperative: Patch to all allies. Enhanced: Imperative: Firewall applies to all Drones, triggering multiple times at once",
+      note: "A bigger drone swarm is a bigger target, not a safer one. The Punisher's hitscan turns the swarm into scrap in the same breath it always has.",
+      boost: ["The Punisher"] },
+  ],
+  "White Fox": [
+    { name: "Lucky Loan", partner: "Black Cat",
+      effect: "Receives an Orb of Life that restores Spirit Tail energy and releases a Nine-Tailed Aura that tracks allies and enemies (Speed and healing for allies, damage and Slow for enemies). Enhanced: a window of free ability use with no Spirit Tail cost",
+      note: "More free casts in the window doesn't change how slow she is to react in it. Psylocke's stealth burst beats her reaction time before she spends any of it.",
+      boost: ["Psylocke"] },
+    { name: "Psionic Fox", partner: "Psylocke",
+      effect: "Fox Form Awakening no longer consumes Spirit Tail energy and gives the maximum duration immediately. Enhanced: its cooldown is drastically reduced",
+      note: "More frequent Fox Form means more approach windows to punish, not fewer. Hela bursts her at a range where the charm never lands.",
+      boost: ["Hela"] },
+  ],
+  "Human Torch": [
+    { name: "Fiery Sparks", partner: "Jubilee",
+      effect: "Passively detects nearby enemies and launches tracking Sparks. Enhanced: landing a Firework Spark on an enemy gives him Bonus Health",
+      note: "The health only comes after he lands a hit — burst him out of the sky first. Hela picks him off from any distance.",
+      boost: ["Hela"] },
+    { name: "Storming Ignition", partner: "Storm",
+      effect: "A storm-driven blaze forward leaves a persistent Fire Vortex that damages and pulls in enemies. Enhanced: Storm's Omega Hurricane ignites into a Burning Hurricane when it crosses a Flame Tornado, and a Flame Field swept by a hurricane or tornado spawns a new Flame Tornado",
+      note: "A bigger combo payoff is more reason to shoot him down before it lines up. Devil Dinosaur's Impact Beam on the built-in anti-flier target matters even more.",
+      boost: ["Devil Dinosaur"] },
+  ],
+  "Hela": [
+    { name: "Hel Tendrils", partner: "Venom",
+      effect: "Soul Drainer becomes Hel Tendrils: on hit, tendrils pull nearby enemies toward the impact and link them, Slowing anyone who tries to escape. Enhanced: Piercing Night fires a dense volley of symbiote Nightsword Thorns that heal her on direct hits",
+      note: "Lifesteal still needs her in range to fire, and pulling enemies in means she's as exposed as they are. Spider-Man and Psylocke force the close-range fight she's worst at.",
+      boost: ["Spider-Man", "Psylocke"] },
+    { name: "Deep Wrath", partner: "Namor",
+      effect: "Whenever she takes part in a KO an Undead Monstro spawns at the fallen enemy and spits Nightsword Thorns when she casts Piercing Night. Enhanced: every attack during Goddess of Death spawns an Undead Monstro",
+      note: "More Monstros cluttering the field is more for a mobile diver to weave through. Star-Lord's dodge-heavy aim still duels through the chaos.",
+      boost: ["Star-Lord"] },
+  ],
+  "The Hood": [
+    { name: "Chaos Collision", partner: "Scarlet Witch",
+      effect: "Grants a new ability that creates an arcane field which keeps damaging enemies and builds stacking reductions to their damage and healing; activating it again warps him to the field's center",
+      note: "The whole combo ends with him in melee range after the warp. Stay out of the field, then Iron Fist's tracking punches and Wolverine's shred catch him the moment he lands.",
+      boost: ["Iron Fist", "Wolverine"] },
+    { name: "New Moon's Shadow", partner: "Moon Knight",
+      effect: "Abyssal Veil becomes a physical Lunar Barrier with its own Health that blocks projectiles and detonates on break, damaging enemies (11.5: the damage and healing reduction was removed); passing through it damages (11.5: Abyssal Veil no longer blinds). Enhanced: bullet bounce detection range 3m → 6m",
+      note: "It's a wall against projectiles only — melee walks straight through. Wolverine and Iron Fist close the same way they always did.",
+      boost: ["Wolverine", "Iron Fist"] },
+  ],
+  "Gorr the God Butcher": [
+    { name: "Ragnarök", partner: "Hela",
+      effect: "All-Black becomes a scythe for a sweeping strike that damages and briefly Grounds nearby enemies. With Hela: longer reach, and hits create symbiote fragments that give Gorr and nearby allies Bonus Health. 10.5 nerfs: Shadow Scythe 55 → 50, Shockwave 60 → 55",
+      note: "The extra reach and healing only kick in once the scythe connects. Use hard CC in the gap between his engage and Shadow Harvest; Living Abyss makes him invincible while it runs, so don't spend CC on it. The Thing's wide swings also farm his Berserkers.",
+      boost: ["The Thing"] },
+    { name: "Hive Mind", partner: "Venom",
+      effect: "Symbiote Claw travels forward (25m), deals piercing damage and pulls caught enemies back toward him. Enhanced: Black Berserkers deal extra damage and Slow on hit",
+      note: "Tougher Berserkers are still disposable summons, not a harder Gorr. Luna's freeze locks him out of the follow-up the moment he pulls someone in.",
+      boost: ["Luna Snow"] },
+  ],
+};
+
+const COUNTERS = {
+  "Angela": {
+    V: [
+      ["Doctor Strange", "Shield walls off her engage and wins the front-line trade"],
+      ["Peni Parker", "Mine field punishes her every time she commits to melee"],
+      ["Magneto", "Bubbles her focus target and shrugs off her ribbon pressure"],
+    ],
+    D: [
+      ["The Punisher", "Sustained hitscan melts her before she can close distance"],
+      ["Hela", "Out-ranges her completely and bursts her during her approach"],
+      ["Storm", "Kites above her reach while chipping with AoE"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops her dive cold mid-engage"],
+      ["Mantis", "Sleep cancels her aggression and sets up the focus kill"],
+      ["Invisible Woman", "Push knocks her off her target before she snowballs"],
+    ],
+  },
+  "Captain America": {
+    V: [
+      ["Hulk", "Out-brawls him and his clap stuns through the shield dance"],
+      ["The Thing", "Suppression field shuts down Cap's leap-heavy mobility"],
+      ["Emma Frost", "CC chain locks him down whenever he overextends"],
+    ],
+    D: [
+      ["Scarlet Witch", "Percent damage melts him no matter how he angles his shield"],
+      ["Storm", "Stays airborne where his low damage can't trade back"],
+      ["The Punisher", "Constant hitscan pressure he can't block forever"],
+    ],
+    S: [
+      ["Mantis", "Sleep ends his backline harassment instantly"],
+      ["Luna Snow", "Freeze locks him out of his shield and escape"],
+      ["Invisible Woman", "Push denies his dive and peels him off supports"],
+    ],
+  },
+  "Devil Dinosaur": {
+    V: [
+      ["Groot", "Walls split him from his healers and trap him in your team"],
+      ["Peni Parker", "Mines punish every leap and his huge frame eats full damage"],
+      ["Magneto", "Bubbles whoever he bites and out-paces his slow pressure"],
+    ],
+    D: [
+      ["Magik", "Hardest counter by win rate — portals dodge his grab, then burst"],
+      ["Wolverine", "Percent-HP shred on the biggest health pool in the game"],
+      ["Storm", "Stays out of melee range and bleeds him down from the air"],
+    ],
+    S: [
+      ["Rocket Raccoon", "Hard to catch, and sustained healing outlasts his brawl loop"],
+      ["Mantis", "Sleep cancels his Rampage momentum mid-ult"],
+      ["Luna Snow", "Freeze stops the stomp train and her ult out-heals his pressure"],
+    ],
+  },
+  "Doctor Strange": {
+    V: [
+      ["Thor", "Sustained brawl damage forces the shield down, then wins the trade"],
+      ["Venom", "Dives straight past him to the backline he's protecting"],
+      ["Hulk", "Breaks the shield with raw damage and clap-stuns the follow-up"],
+    ],
+    D: [
+      ["Wolverine", "Shreds him the moment his shield drops or he ports in"],
+      ["The Punisher", "Turret form eats the shield in seconds"],
+      ["Scarlet Witch", "Percent damage doesn't care about his big health pool"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Blind denies his portal plays and Eye of Agamotto setups"],
+      ["Mantis", "Sleep interrupts his ult before souls separate"],
+      ["Luna Snow", "Freeze stops his flight engage and ult follow-up"],
+    ],
+  },
+  "Dracula": {
+    // Season 11.5 launch hero — no Counterwatch matchup data yet. Kit-based on a 600-health, close-range Vanguard
+    // with lifesteal (Alchemical Cleave / Crimson Surge pull / bat-swarm Phantom Cloud). Rivalsbase reports Blade
+    // was buffed in 11.5 with Dracula in mind.
+    V: [
+      ["Peni Parker", "Mines and webs punish every committed pull-in, and a 600-health brawler can't push through her web network"],
+      ["Emma Frost", "Diamond form out-trades the lifesteal and CC interrupts Crimson Surge and Phantom Cloud"],
+      ["The Thing", "A bruiser that holds ground against his melee pressure while Yancy Street Charge cuts off the bat-swarm escape"],
+    ],
+    D: [
+      ["Blade", "Rivalsbase reports his 11.5 buff (shotgun falloff, Bloodline stacks) was aimed at answering Dracula"],
+      ["Hela", "Soul Drainer and headshot poke hit a short-range Vanguard from outside his reach"],
+      ["Star-Lord", "Sustained ranged damage kites a melee Vanguard — the bat swarm only covers a few seconds"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Buffed in 11.5; Lightforce Dagger pokes him at range and blind disrupts his melee tracking"],
+      ["Mantis", "Sleep stops Phantom Cloud and Scarlet Sacrament before they spend the Blood Crystals"],
+      ["Luna Snow", "Freeze catches him mid-pull and denies the Blood Shield window"],
+    ],
+  },
+  "Emma Frost": {
+    V: [
+      ["Magneto", "Shield blocks her beam and bubble saves her grab target"],
+      ["Doctor Strange", "Out-shields her short-range beam at the choke"],
+      ["The Thing", "Out-brawls her diamond form trades in close"],
+    ],
+    D: [
+      ["Hela", "Her beam is short range — Hela never lets her get there"],
+      ["Hawkeye", "Punishes her slow, walk-forward playstyle from a mile away"],
+      ["The Punisher", "Out-damages diamond form before she reaches the team"],
+    ],
+    S: [
+      ["Invisible Woman", "Push keeps your backline out of beam and grab range"],
+      ["Loki", "Clones bait out her psychic grab for free"],
+      ["Luna Snow", "Freeze interrupts her engage and her ult walk"],
+    ],
+  },
+  "Groot": {
+    V: [
+      ["Hulk", "Smashes through walls and out-trades him in the open"],
+      ["The Thing", "Closes the gap fast and brawls inside the wall maze"],
+      ["Venom", "Ignores his walls entirely and dives what's behind them"],
+    ],
+    D: [
+      ["Wolverine", "Classic tank shredder — his huge HP pool means nothing"],
+      ["Phoenix", "Percent burn burst melts him through wall cover"],
+      ["The Punisher", "Breaks walls and Groot down faster than he rebuilds"],
+    ],
+    S: [
+      ["Mantis", "Sleep stops his wall-trap combos before they start"],
+      ["Luna Snow", "Freeze locks him out of his ult and wall plays"],
+      ["Invisible Woman", "Push frees teammates caught in his wall traps"],
+    ],
+  },
+  "Hulk": {
+    V: [
+      ["The Thing", "Suppression denies his leap and out-CCs his clap"],
+      ["Emma Frost", "CC chain keeps the monster locked down"],
+      ["Peni Parker", "Mines punish every leap into your backline"],
+    ],
+    D: [
+      ["Wolverine", "The classic — percent damage shreds his giant HP bar"],
+      ["The Punisher", "His enormous hitbox is free real estate for hitscan"],
+      ["Hela", "Headshots that massive frame all day from range"],
+    ],
+    S: [
+      ["Mantis", "Sleep the leap, delete the Hulk"],
+      ["Luna Snow", "Freeze stops his dive and his ult momentum"],
+      ["Invisible Woman", "Push bounces his engage off your supports"],
+    ],
+  },
+  "Magneto": {
+    V: [
+      ["Venom", "Dives past his shields straight to the squishies"],
+      ["Doctor Strange", "Wins the shield war with better uptime"],
+      ["Hulk", "Forces cooldowns out fast, then punishes the gaps"],
+    ],
+    D: [
+      ["Wolverine", "Shields don't stop a lunging tank shredder"],
+      ["Scarlet Witch", "Percent damage chews through him between bubbles"],
+      ["The Punisher", "Breaks bubble and shield on cooldown with turret DPS"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Blind ruins his Meteor M aim and beam pressure"],
+      ["Mantis", "Sleep him before the meteor gets fully charged"],
+      ["Rocket Raccoon", "Out-sustains his slow poke damage indefinitely"],
+    ],
+  },
+  "Peni Parker": {
+    V: [
+      ["Doctor Strange", "Shields the team through her mined choke point"],
+      ["Magneto", "Bubble and shield let the team walk the minefield safely"],
+      ["Hulk", "Leaps straight onto the nest and forces her out"],
+    ],
+    D: [
+      ["Iron Man", "Flies clean over the entire web network"],
+      ["The Punisher", "Out-ranges the nest and clears mines with splash"],
+      ["Squirrel Girl", "Bouncing AoE detonates mines from total safety"],
+    ],
+    S: [
+      ["Ultron", "Heals from the air where mines can't touch him"],
+      ["Invisible Woman", "Shield and push let allies survive nest pressure"],
+      ["Loki", "Clones eat mine triggers for free"],
+    ],
+  },
+  "Rogue": {
+    V: [
+      ["The Thing", "Suppression cancels her flying engage entirely"],
+      ["Peni Parker", "Mines punish her every time she commits in"],
+      ["Emma Frost", "CC locks her down before she can steal a fight"],
+    ],
+    D: [
+      ["The Punisher", "Hitscan tracks her flight path the whole way in"],
+      ["Hela", "Bursts her during the slow, telegraphed engage"],
+      ["Winter Soldier", "Hook yanks her out of the sky into your team"],
+    ],
+    S: [
+      ["Mantis", "Sleep her mid-flight and she drops like a rock"],
+      ["Luna Snow", "Freeze cancels her dive and her ult"],
+      ["Invisible Woman", "Push denies her grab on your backline"],
+    ],
+  },
+  "The Hood": {
+    V: [
+      ["Doctor Strange", "Shield eats his hitscan pressure and wins the sustained duel he needs to farm energy"],
+      ["Magneto", "Bubble and shields block the rifle fire that builds his meter in the first place"],
+      ["Groot", "Walls deny him the sightlines his hitscan kit depends on"],
+    ],
+    D: [
+      ["Wolverine", "Percent-health shred ignores whatever lifesteal Half-Demon State gives back"],
+      ["Iron Fist", "Auto-tracking punch chain closes the gap before he ever reaches full energy"],
+      ["Scarlet Witch", "Counterwatch lists her among his hardest matchups — Chaos Marks lifesteal out-sustains his pressure"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Blind shuts off the hitscan pressure his whole kit runs on"],
+      ["Jubilee", "Counterwatch lists her among his hardest matchups — her healing and Vampiric Kin sustain blunt his burst"],
+      ["Mantis", "Sleep cancels Half-Demon State mid-rampage"],
+    ],
+  },
+  "The Thing": {
+    V: [
+      ["Magneto", "Kites with shields — Thing has no answer at range"],
+      ["Doctor Strange", "Blocks his charge and out-values him at the choke"],
+      ["Groot", "Walls isolate him from his team with zero escape"],
+    ],
+    D: [
+      ["Storm", "He literally cannot touch a flier — free damage forever"],
+      ["Wolverine", "Shreds his big HP pool faster than he can brawl back"],
+      ["The Punisher", "Slow, grounded, huge — the dream hitscan target"],
+    ],
+    S: [
+      ["Luna Snow", "Freezes him at range where he has zero threat"],
+      ["Cloak & Dagger", "Phase escapes his charge, blind ruins his brawl"],
+      ["Invisible Woman", "Push keeps him permanently out of arm's reach"],
+    ],
+  },
+  "Thor": {
+    V: [
+      ["The Thing", "Suppression shuts down his dash-heavy kit"],
+      ["Emma Frost", "CC punishes his all-in Thorforce dumps"],
+      ["Groot", "Walls trap him deep in your team with no escape"],
+    ],
+    D: [
+      ["Wolverine", "Shreds his health pool through the bonus HP loop"],
+      ["Hela", "His lore counter and his range counter — poke he can't answer"],
+      ["The Punisher", "Out-damages his sustain at a range he can't contest"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops his dash chain mid-combo"],
+      ["Mantis", "Sleep ends his engage before the hammer lands"],
+      ["Invisible Woman", "Push interrupts his momentum and peels your backline"],
+    ],
+  },
+  "Venom": {
+    V: [
+      ["Peni Parker", "Mines and webs make his dive entry a death sentence"],
+      ["The Thing", "Suppression cancels his swing escape — no exit, no Venom"],
+      ["Emma Frost", "CC locks him down once his cooldowns are burned"],
+    ],
+    D: [
+      ["Namor", "Squids auto-track him the entire time he's in your backline"],
+      ["Wolverine", "Percent damage doesn't respect his bonus-health stalling"],
+      ["Scarlet Witch", "Lock-on percent damage melts his huge HP pool"],
+    ],
+    S: [
+      ["Mantis", "Sleep him when he dives, kill him before he swings out"],
+      ["Luna Snow", "Freeze denies the escape swing every single time"],
+      ["Invisible Woman", "Push bounces his dive and shields his target"],
+    ],
+  },
+  "Black Cat": {
+    V: [
+      ["Peni Parker", "Mined backline turns her flanks into suicide runs"],
+      ["Emma Frost", "CC catches her the instant she commits"],
+      ["The Thing", "Suppression cancels her mobility mid-engage"],
+    ],
+    D: [
+      ["The Punisher", "Hitscan tracks her through every acrobatic entry"],
+      ["Hela", "Bursts her squishy frame before she reaches the backline"],
+      ["Winter Soldier", "Hook interrupts her dash and drags her into the team"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops her cold mid-combo — her signature counter"],
+      ["Mantis", "Sleep sets up a free focus kill on her dive"],
+      ["Invisible Woman", "Push denies her kill confirm and peels the target"],
+    ],
+  },
+  "Black Panther": {
+    V: [
+      ["Peni Parker", "The classic — mines delete his dash-reset loops"],
+      ["The Thing", "Suppression breaks his spear-dash chain completely"],
+      ["Emma Frost", "One CC and his combo window is gone"],
+    ],
+    D: [
+      ["Namor", "Squids track him through every dash — he can't duel them"],
+      ["Winter Soldier", "Hook interrupts the reset chain and feeds him to the team"],
+      ["The Punisher", "Shotgun deletes a 275 HP diver at close range"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze breaks his combo and strands him in your team"],
+      ["Mantis", "Sleep on dive entry equals a free kill every time"],
+      ["Invisible Woman", "Push knocks him off his reset target"],
+    ],
+  },
+  "Black Widow": {
+    // Season 9 rework: sniper moved to her ultimate (no more baseline one-shot), added a
+    // Widow's Bite Slam melee option. Still a 275 HP backline pick sitting at F-tier (45.9%) —
+    // dive and stealth still beat her; she just isn't quite as helpless up close as before.
+    V: [
+      ["Doctor Strange", "Shield erases her sightlines and walks the team up"],
+      ["Magneto", "Shields negate her picks and eat her plasma-blast slow"],
+      ["Venom", "Dives her perch and out-brawls her new slam in melee"],
+    ],
+    D: [
+      ["Spider-Man", "Collapses on her before she can slam away — she still folds to dive"],
+      ["Black Panther", "Dashes through her sightline and bursts her down"],
+      ["Psylocke", "Stealth approach, burst, gone — she never lines up a shot"],
+    ],
+    S: [
+      ["Loki", "Clones bait her shots and waste her tempo"],
+      ["Invisible Woman", "Invisibility makes her sniping ult nearly worthless"],
+      ["Cloak & Dagger", "Blind erases her aim at the worst moments"],
+    ],
+  },
+  "Blade": {
+    V: [
+      ["The Thing", "Suppression stops his dash aggression cold"],
+      ["Emma Frost", "CC punishes his commit-heavy melee pattern"],
+      ["Peni Parker", "Mines punish every dash into your space"],
+    ],
+    D: [
+      ["Hela", "Pokes him out before his dash ever reaches her"],
+      ["Storm", "Aerial kiting keeps him swinging at air"],
+      ["Hawkeye", "Bursts him down during his predictable approach"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze interrupts his glaive pressure and ult"],
+      ["Mantis", "Sleep ends his dash chain instantly"],
+      ["Invisible Woman", "Push keeps him off your supports permanently"],
+    ],
+  },
+  "Cyclops": {
+    // Day-one entry (launched June 12, S8.5) — based on his revealed kit, not
+    // accumulated match data. He's a mid-range angle-holder: dive him, shield him out.
+    V: [
+      ["Doctor Strange", "Shield blanks optic blasts and walks the team through his angle"],
+      ["Magneto", "Shields eat the beams and bubble answers the visor-off ult"],
+      ["Venom", "Dives the angle-holder — his glide buys one escape, not two"],
+    ],
+    D: [
+      ["Spider-Man", "Mid-range anchors hate dive — on him before the beam charges"],
+      ["Black Panther", "Dashes through his sightline and forces the panic glide"],
+      ["Hela", "Out-ranges his mid-range comfort zone at full distance"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Blind erases a kit built entirely on aim and angles"],
+      ["Invisible Woman", "Invis and push deny the sightline control he needs"],
+      ["Loki", "Clones scatter his ricochet targeting and bait the ult"],
+    ],
+  },
+  "Daredevil": {
+    V: [
+      ["Emma Frost", "CC catches him the moment radar aggression starts"],
+      ["Peni Parker", "Mines own the close-range space he wants to live in"],
+      ["The Thing", "Suppression deletes his mobility-driven kit"],
+    ],
+    D: [
+      ["The Punisher", "Out-guns him at the mid-range he tries to control"],
+      ["Hela", "Pure range advantage he has no tool to close safely"],
+      ["Winter Soldier", "Hook punishes his every aggressive swing in"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze shuts down his momentum-based pressure"],
+      ["Mantis", "Sleep turns his dive into a free elimination"],
+      ["Invisible Woman", "Push denies him the backline access he needs"],
+    ],
+  },
+  "Deadpool": {
+    V: [
+      ["The Thing", "Suppression disrupts his dive before the bomb lands"],
+      ["Thor", "Out-brawls him and disrupts his engage with CC"],
+      ["Magneto", "Bubble saves whoever Tankpool is sitting on"],
+    ],
+    D: [
+      ["Hela", "Out-ranges him completely and bursts through the regen passive"],
+      ["Iron Man", "Pokes from the sky where his short range can't answer"],
+      ["Black Widow", "Chips him from a distance he simply can't close"],
+    ],
+    S: [
+      ["Mantis", "Sleep through the chaos, then focus him down"],
+      ["Luna Snow", "Freeze cancels his bomb engage entirely"],
+      ["Invisible Woman", "Push bounces him out before the death mark sticks"],
+    ],
+  },
+  "Elsa Bloodstone": {
+    V: [
+      ["Emma Frost", "CC catches her before instinct stacks snowball"],
+      ["Doctor Strange", "Shield blocks the shotgun burst at the range she needs"],
+      ["The Thing", "Suppression cancels Helix Advance mid-dash"],
+    ],
+    D: [
+      ["Hela", "Out-ranges the shotgun completely — Elsa can't farm stacks"],
+      ["Hawkeye", "Deletes her at zero instinct before she ever ramps"],
+      ["Storm", "Aerial kiting denies her the brawl range she lives in"],
+    ],
+    S: [
+      ["Mantis", "Sleep resets her dive — kill her early, keep her at zero stacks"],
+      ["Luna Snow", "Freeze stops the momentum engine cold"],
+      ["Invisible Woman", "Push denies the close-range window her kit needs"],
+    ],
+  },
+  "Gorr the God Butcher": {
+    V: [
+      ["Peni Parker", "Mines punish every Berserker-fueled dive into your backline — his hardest measured matchup"],
+      ["Devil Dinosaur", "Big, sticky frontline that Gorr's swing chain can't snowball off — a top-rated counter in Counterwatch data"],
+      ["Rogue", "Bruiser trades hold up against his melee pressure and she punishes the committed dive"],
+    ],
+    D: [
+      ["Moon Knight", "AoE clears his Berserkers before they can feed Bonus Health"],
+      ["Wolverine", "Percent-health shred ignores whatever the snowball has bought him"],
+      ["Psylocke", "Stealth burst catches him before Living Abyss saves him"],
+    ],
+    S: [
+      ["Ultron", "Counterwatch's hardest Strategist matchup for him — Ultron's pressure and zoning outlast the snowball"],
+      ["Luna Snow", "Freeze locks him out mid-engage — the classic answer"],
+      ["Cloak & Dagger", "Blind ruins his melee tracking on the way in"],
+    ],
+  },
+  "Hawkeye": {
+    V: [
+      ["Venom", "Dives the perch — Hawkeye melts in melee range"],
+      ["Doctor Strange", "Shield blanks his picks while the team closes in"],
+      ["Magneto", "Shields eat his arrows until he's in trouble"],
+    ],
+    D: [
+      ["Spider-Man", "On him in one second — snipers hate this trick"],
+      ["Black Panther", "Dashes through the sightline and deletes him"],
+      ["Psylocke", "Stealth flank ends him before he draws"],
+    ],
+    S: [
+      ["Loki", "Clones soak his arrows and waste his afterimage reads"],
+      ["Cloak & Dagger", "Blind at range ruins his entire value window"],
+      ["Invisible Woman", "Invisibility makes his aim duel unwinnable"],
+    ],
+  },
+  "Hela": {
+    V: [
+      ["Doctor Strange", "Shield wins the poke war she wants to dictate"],
+      ["Venom", "Dives her — she has one escape, then she's done"],
+      ["Magneto", "Shields blank her damage and bubble denies her burst"],
+    ],
+    D: [
+      ["Spider-Man", "Forces the close-range fight she's worst at"],
+      ["Psylocke", "Stealth dive deletes her before headshots happen"],
+      ["Star-Lord", "Mobility duels her with dodge-heavy aim she can't track"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Blind erases the queen of headshots' aim"],
+      ["Loki", "Clones eat her shots and bait the crow escape"],
+      ["Invisible Woman", "Push and invis ruin her sightline control"],
+    ],
+  },
+  "Human Torch": {
+    V: [
+      ["Devil Dinosaur", "Impact Beam is a built-in anti-flier with a huge hitbox"],
+      ["Doctor Strange", "Flies up to him and wins the air duel"],
+      ["Magneto", "Bubble eats Supernova and shields the burn field"],
+    ],
+    D: [
+      ["The Punisher", "Hitscan turns fliers into skeet"],
+      ["Hela", "Picks him out of the sky from any distance"],
+      ["Hawkeye", "One charged arrow and the fire goes out"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze drops him out of the sky — fire vs ice writes itself"],
+      ["Mantis", "Sleep mid-flight ends his Supernova setup"],
+      ["Cloak & Dagger", "Blind ruins his fire field placement"],
+    ],
+  },
+  "Iron Fist": {
+    V: [
+      ["Peni Parker", "Mines punish his every dive into your backline"],
+      ["Emma Frost", "CC interrupts the punch chain before it kills"],
+      ["The Thing", "Suppression cancels his wall-run mobility"],
+    ],
+    D: [
+      ["Namor", "Squids melt him while he's locked in melee animations"],
+      ["Winter Soldier", "Hook yanks him off his kill target into your team"],
+      ["The Punisher", "Shotgun out-damages his punches point blank"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze breaks the punch lock and strands him"],
+      ["Mantis", "Sleep on dive equals a free pick every time"],
+      ["Invisible Woman", "Push denies the chase-down his kit depends on"],
+    ],
+  },
+  "Iron Man": {
+    V: [
+      ["Devil Dinosaur", "Impact Beam swats him out of the sky"],
+      ["Doctor Strange", "Flies up and shield-bashes the armor off him"],
+      ["Magneto", "Bubble literally eats his ult — the famous tech"],
+    ],
+    D: [
+      ["The Punisher", "The original Iron Man delete button — pure hitscan"],
+      ["Hela", "Headshots him out of hover from across the map"],
+      ["Hawkeye", "One fully drawn arrow ends the flight show"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze interrupts his ult call-out instantly"],
+      ["Cloak & Dagger", "Blind drops his aim during his strongest windows"],
+      ["Mantis", "Sleep cancels the Pulse Cannon before it fires"],
+    ],
+  },
+  "Magik": {
+    V: [
+      ["Emma Frost", "CC catches her between portal hops"],
+      ["The Thing", "Suppression shuts the portal aggression down"],
+      ["Peni Parker", "Mines punish her stepping-disc entries"],
+    ],
+    D: [
+      ["Hela", "Pokes her out before the portal range closes"],
+      ["The Punisher", "Out-damages her in the mid-range she must cross"],
+      ["Storm", "Aerial kiting keeps Darkchild swinging at nothing"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops the slash chain and the demon form"],
+      ["Mantis", "Sleep interrupts her engage and ult momentum"],
+      ["Invisible Woman", "Push keeps her off the squishies she hunts"],
+    ],
+  },
+  "Mister Fantastic": {
+    V: [
+      ["Doctor Strange", "Shield blanks his stretch poke and wins the front line"],
+      ["Magneto", "Shields negate his damage-absorb brawling pattern"],
+      ["Groot", "Walls isolate him from the team feeding his shield"],
+    ],
+    D: [
+      ["Hela", "Out-ranges his stretch and bursts the inflated form"],
+      ["The Punisher", "Sustained DPS pops his elastic health bar"],
+      ["Storm", "Kites above his reach and chips him down"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops his grab-and-slam loops"],
+      ["Mantis", "Sleep cancels the inflated rampage"],
+      ["Invisible Woman", "Push denies his grab on your backline"],
+    ],
+  },
+  "Moon Knight": {
+    V: [
+      ["Venom", "Dives him — he folds fast under direct pressure"],
+      ["Doctor Strange", "Shield blocks ankh bounce damage at the choke"],
+      ["Magneto", "Bubble saves whoever's standing in the ankh"],
+    ],
+    D: [
+      ["Spider-Man", "On top of him before a single ankh lands"],
+      ["Black Panther", "Dash pressure forces him off his spam angle"],
+      ["Psylocke", "Stealth flank deletes him mid-ankh setup"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Phase walks the whole team out of Hand of Khonshu"],
+      ["Jeff the Land Shark", "Bubble saves an ally standing in the ult"],
+      ["Loki", "Clones scatter his ankh value and bait the ult"],
+    ],
+  },
+  "Namor": {
+    V: [
+      ["Doctor Strange", "Shield blocks both Namor and his squid damage"],
+      ["Magneto", "Shields trivialize his poke while the team pushes"],
+      ["Emma Frost", "Diamond form walks through his zone and CCs him"],
+    ],
+    D: [
+      ["Hela", "Out-ranges him and the turrets — kills squids for free"],
+      ["The Punisher", "Deletes squids instantly and out-pokes him"],
+      ["Hawkeye", "Picks him from beyond squid leash range"],
+    ],
+    S: [
+      ["Loki", "Clones soak squid aggro and waste his bubble"],
+      ["Invisible Woman", "Invis breaks squid targeting on your flankers"],
+      ["Cloak & Dagger", "Blind ruins his Horn of Proteus follow-up"],
+    ],
+  },
+  "Phoenix": {
+    V: [
+      ["Doctor Strange", "Shield denies the spark detonation chains"],
+      ["Magneto", "Bubble eats her burst combo on your carry"],
+      ["Emma Frost", "CC punishes her predictable burst windows"],
+    ],
+    D: [
+      ["Hela", "Wins the long-range duel and bursts first"],
+      ["Hawkeye", "Deletes her before the spark spreads"],
+      ["The Punisher", "Hitscan pressure she can't out-trade up close"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze interrupts her dash and ult cast"],
+      ["Mantis", "Sleep before the Dark Phoenix dive lands"],
+      ["Invisible Woman", "Push breaks her burst range on the backline"],
+    ],
+  },
+  "Psylocke": {
+    V: [
+      ["Peni Parker", "Mines punish her stealth approach paths"],
+      ["Emma Frost", "Telepath vs telepath — Emma's CC wins"],
+      ["The Thing", "Suppression cancels her dash mid-combo"],
+    ],
+    D: [
+      ["Namor", "Squids track her through stealth and dashes"],
+      ["The Punisher", "Shotgun deletes her the moment she appears"],
+      ["Winter Soldier", "Hook interrupts the blade-dash combo"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze during her ult dance is a death sentence"],
+      ["Mantis", "Sleep cancels the dive before the burst lands"],
+      ["Invisible Woman", "Push denies her assassination window"],
+    ],
+  },
+  "Scarlet Witch": {
+    V: [
+      ["Emma Frost", "Diamond form tanks the lock-on and CCs her float"],
+      ["Doctor Strange", "Shield blocks her ult and her chaos field"],
+      ["Magneto", "Bubble counters her burst — and her ult, famously"],
+    ],
+    D: [
+      ["Squirrel Girl", "Counterwatch's hardest matchup for her — squirrels and AoE swarm the floaty frame"],
+      ["Hela", "Headshots her hover from well outside lock-on range"],
+      ["Hawkeye", "Bursts her before the chaos field ramps"],
+    ],
+    S: [
+      ["Invisible Woman", "Counterwatch lists her among Wanda's hardest matchups — shields and displacement blank the lock-on"],
+      ["Mantis", "Sleep mid-'NO MORE' is the most satisfying counter in the game"],
+      ["Cloak & Dagger", "Blind breaks her lock-on entirely"],
+    ],
+  },
+  "Spider-Man": {
+    V: [
+      ["Peni Parker", "The Spidey jailer — mines and webs end the dive game"],
+      ["Emma Frost", "One CC and the combo window collapses"],
+      ["The Thing", "Suppression cancels web-swing escapes"],
+    ],
+    D: [
+      ["Namor", "Squids auto-track him — the universal Spidey answer"],
+      ["Scarlet Witch", "Lock-on beam doesn't care about his acrobatics"],
+      ["The Punisher", "Shotgun meets the uppercut combo head-on and wins"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze strands him mid-combo with no web out"],
+      ["Mantis", "Sleep on dive entry, free kill on the floor"],
+      ["Invisible Woman", "Push interrupts the kill combo and peels"],
+    ],
+  },
+  "Squirrel Girl": {
+    V: [
+      ["Doctor Strange", "Shield eats every bouncing acorn"],
+      ["Magneto", "Shields blank her spam while the team advances"],
+      ["Venom", "Dives her — she has no real answer up close"],
+    ],
+    D: [
+      ["Hela", "Direct hitscan beats lobbed projectiles every time"],
+      ["The Punisher", "Out-damages her spam with straight-line DPS"],
+      ["Spider-Man", "On her instantly — squirrels can't stop the dive"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Phase walks through her ult squirrel swarm"],
+      ["Loki", "Clones soak acorns and the ult targeting"],
+      ["Invisible Woman", "Push keeps her bounce spam off the backline"],
+    ],
+  },
+  "Star-Lord": {
+    V: [
+      ["Emma Frost", "CC catches him out of his dodge rolls"],
+      ["Doctor Strange", "Shield blanks his element guns at every range"],
+      ["Peni Parker", "Mines punish his low-flight weaving"],
+    ],
+    D: [
+      ["Hela", "Out-duels him at range with bigger burst"],
+      ["The Punisher", "Wins the hitscan-vs-hitscan war on raw DPS"],
+      ["Winter Soldier", "Hook ends a dodge-roll mid-animation"],
+    ],
+    S: [
+      ["Mantis", "Sleep cancels Galactic Legend — aim means nothing asleep"],
+      ["Luna Snow", "Freeze during his ult turns it off completely"],
+      ["Cloak & Dagger", "Blind breaks the auto-aim ult's value"],
+    ],
+  },
+  "Storm": {
+    V: [
+      ["Devil Dinosaur", "Impact Beam is purpose-built to swat her down"],
+      ["Magneto", "Bubble eats Omega Hurricane's burst on your carry"],
+      ["Doctor Strange", "Flies up and contests her air space directly"],
+    ],
+    D: [
+      ["The Punisher", "Hitscan deletes the slow-moving weather goddess"],
+      ["Hela", "Headshots her hover from beyond her aura range"],
+      ["Hawkeye", "One arrow ends the forecast"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze cancels Omega Hurricane mid-spin"],
+      ["Mantis", "Sleep her before the ult ramps up"],
+      ["Cloak & Dagger", "Phase carries the team through her hurricane"],
+    ],
+  },
+  "The Punisher": {
+    V: [
+      ["Venom", "Dives the turret — Frank can't reposition out"],
+      ["Doctor Strange", "Shield blanks the turret's entire value window"],
+      ["Magneto", "Shields walk the team through his sightline"],
+    ],
+    D: [
+      ["Spider-Man", "Punishes the immobile turret form instantly"],
+      ["Black Panther", "Dashes through the smoke and deletes him"],
+      ["Iron Fist", "Closes the gap and wins the melee he can't refuse"],
+    ],
+    S: [
+      ["Loki", "Clones soak his ammo and bait the turret commit"],
+      ["Invisible Woman", "Invis walks your flankers right past his sightline"],
+      ["Cloak & Dagger", "Blind shuts the turret's eyes mid-ult"],
+    ],
+  },
+  "Winter Soldier": {
+    V: [
+      ["Doctor Strange", "Shield eats the hook — his whole game plan dies"],
+      ["Magneto", "Bubble saves every hooked teammate"],
+      ["Emma Frost", "CC punishes his hook-and-leap commitment"],
+    ],
+    D: [
+      ["Hela", "Out-ranges the hook and bursts him first"],
+      ["Hawkeye", "Picks him from beyond hook range all game"],
+      ["Storm", "Aerial kiting makes his hook fish for air"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze breaks his infinite ult-reset chains"],
+      ["Loki", "Clones eat hooks like it's their job"],
+      ["Invisible Woman", "Push denies the hook follow-up combo"],
+    ],
+  },
+  "Wolverine": {
+    V: [
+      ["Captain America", "The only tank that genuinely wins this matchup"],
+      ["Emma Frost", "CC stops his lunge before claws meet tank"],
+      ["The Thing", "Suppression cancels the leap that starts his combo"],
+    ],
+    D: [
+      ["Hela", "Melee-only means he eats poke the whole approach"],
+      ["Storm", "Kites above his lunge range forever"],
+      ["Iron Man", "Logan can't claw what he can't reach"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops the rage-fueled blender instantly"],
+      ["Mantis", "Sleep him mid-lunge, kill him on the ground"],
+      ["Invisible Woman", "Push throws his kidnap combo off course"],
+    ],
+  },
+  "Adam Warlock": {
+    V: [
+      ["Venom", "Dives the most immobile support in the game"],
+      ["Captain America", "Leaps the backline and runs him down"],
+      ["Hulk", "Jumps on him and there's nowhere to go"],
+    ],
+    D: [
+      ["Spider-Man", "Zero mobility means a free meal every dive"],
+      ["Black Panther", "Dashes onto him faster than soul bond saves"],
+      ["Psylocke", "Stealth burst beats his cocoon timing"],
+    ],
+    S: [
+      ["Mantis", "Sleep him before the team revive goes out"],
+      ["Luna Snow", "Freeze denies his ult positioning"],
+      ["Cloak & Dagger", "Blind breaks his charged-shot pressure"],
+    ],
+  },
+  "Cloak & Dagger": {
+    V: [
+      ["Venom", "Persistent dive pressure outlasts the phase escape"],
+      ["Captain America", "Chases through the dash and keeps the pressure on"],
+      ["Hulk", "Forces the phase early, then punishes the cooldown"],
+    ],
+    D: [
+      ["Psylocke", "Burst beats the heal — kills before the swap to Cloak"],
+      ["Spider-Man", "Repeat dives drain every escape they have"],
+      ["Iron Fist", "Tracks them through the dash and finishes the job"],
+    ],
+    S: [
+      ["Mantis", "Sleep interrupts the Eternal Bond ult run"],
+      ["Luna Snow", "Out-sustains their healing in the support war"],
+      ["Loki", "Steals their ult and uses it better"],
+    ],
+  },
+  "Gambit": {
+    V: [
+      ["Venom", "Dives him before the charged cards stack up"],
+      ["Captain America", "Backline pressure he can't kite forever"],
+      ["Hulk", "One leap and the card show is over"],
+    ],
+    D: [
+      ["Spider-Man", "On him before a single card charges"],
+      ["Black Panther", "Dash pressure ruins his charge tempo"],
+      ["Psylocke", "Stealth burst beats his mid-range setup"],
+    ],
+    S: [
+      ["Mantis", "Sleep cancels his charged plays entirely"],
+      ["Luna Snow", "Freeze stops his kiting and his ult"],
+      ["Loki", "Clones soak the cards and waste his charge"],
+    ],
+  },
+  "Invisible Woman": {
+    V: [
+      ["Venom", "AoE swing damage finds her even while invisible"],
+      ["Hulk", "Clap and leap splash break stealth instantly"],
+      ["Captain America", "Persistent chase outlasts her fade timer"],
+    ],
+    D: [
+      ["Iron Fist", "Auto-tracking punches find the invisible woman"],
+      ["Psylocke", "Stealth vs stealth — Psylocke's burst wins"],
+      ["Spider-Man", "Spam dives force the fade and punish the reappear"],
+    ],
+    S: [
+      ["Mantis", "Sleep her the moment she reappears"],
+      ["Luna Snow", "Out-heals her in the support battle"],
+      ["Loki", "Out-values her with clones and stolen ults"],
+    ],
+  },
+  "Jeff the Land Shark": {
+    V: [
+      ["Hulk", "Splash damage finds the tiny shark underground"],
+      ["Venom", "AoE swings clip him even while submerged"],
+      ["Captain America", "Runs him down through the dive-and-surface loop"],
+    ],
+    D: [
+      ["Storm", "AoE aura clips his tiny hitbox constantly"],
+      ["Squirrel Girl", "Bouncing splash finds the shark everywhere"],
+      ["Moon Knight", "Ankh bounce damage punishes his small frame"],
+    ],
+    S: [
+      ["Luna Snow", "Freeze stops the ult swallow before it starts"],
+      ["Invisible Woman", "Push denies his ult positioning off the ledge"],
+      ["Mantis", "Sleep him as he surfaces for the kill"],
+    ],
+  },
+  "Jubilee": {
+    // Season 9 launch Strategist. Counters from Counterwatch duel data (Black Panther +12.9,
+    // Spider-Man, Squirrel Girl) plus kit analysis — 275 HP with no defensive cooldown once
+    // Sparking Sprint is spent, so dive and burst punish her hard.
+    V: [
+      ["Venom", "Dives her 275 HP the moment Sparking Sprint is on cooldown"],
+      ["Captain America", "Runs her down and forces the sprint defensively, gutting her healing"],
+      ["Hulk", "Leaps the backline; she has no answer once he lands on her"],
+    ],
+    D: [
+      ["Black Panther", "Hardest counter by the data — his dashes dodge her plasmoids, then delete her"],
+      ["Spider-Man", "Reaches her from awkward vertical angles before Blooming Ball charges"],
+      ["Psylocke", "Stealth approach punishes her before she can react or sprint away"],
+    ],
+    S: [
+      ["Jeff the Land Shark", "Bubble displaces her out of position and ruins her Firework Finale"],
+      ["Luna Snow", "Freeze interrupts her ult and out-sustains her in the support duel"],
+      ["Mantis", "Sleep cancels Firework Finale and sets up the focus kill"],
+    ],
+  },
+  "Loki": {
+    V: [
+      ["Venom", "Dive pressure forces clone swaps until he's out"],
+      ["Hulk", "AoE clap clears clones and the real one"],
+      ["Captain America", "Persistent chase reveals the real Loki fast"],
+    ],
+    D: [
+      ["Storm", "Constant AoE shreds clones and exposes him"],
+      ["Scarlet Witch", "Chaos field melts every clone at once"],
+      ["Moon Knight", "Ankh chains hit all Lokis simultaneously"],
+    ],
+    S: [
+      ["Mantis", "Sleep the real one and the show's over"],
+      ["Luna Snow", "Her ult is the one he most wants to steal — make him whiff"],
+      ["Cloak & Dagger", "Blind disrupts him with no clone counterplay"],
+    ],
+  },
+  "Luna Snow": {
+    V: [
+      ["Venom", "The classic Luna answer — dive her until she cracks"],
+      ["Captain America", "Constant backline pressure she can't skate from"],
+      ["Hulk", "Leaps on her and forces the freeze early"],
+    ],
+    D: [
+      ["Spider-Man", "Dives her repeatedly until the freeze is baited"],
+      ["Black Panther", "Dash burst beats her self-sustain"],
+      ["Psylocke", "Stealth burst before the ice wall of healing starts"],
+    ],
+    S: [
+      ["Loki", "Steals her ult — the most famous tech in the game"],
+      ["Mantis", "Sleep during Luna's ult cancels the entire concert"],
+      ["Cloak & Dagger", "Blind cuts her healing output mid-fight"],
+    ],
+  },
+  "Mantis": {
+    V: [
+      ["Venom", "Dives her and eats the sleep so allies don't"],
+      ["Captain America", "Pressure she can't sleep off cooldown forever"],
+      ["Hulk", "Tanks the sleep, wakes up, finishes the job"],
+    ],
+    D: [
+      ["Spider-Man", "Webs in faster than her sleep dart tracks"],
+      ["Psylocke", "Stealth entry dodges the sleep entirely"],
+      ["Black Panther", "Dash resets out-tempo her single CC"],
+    ],
+    S: [
+      ["Loki", "Clones eat the sleep and bait her cooldowns"],
+      ["Luna Snow", "Wins the sustain war between CC supports"],
+      ["Invisible Woman", "Push peels divers better than Mantis can"],
+    ],
+  },
+  "Nightcrawler": {
+    // Season 11 launch hero — no Counterwatch matchup data yet. Vanguard/Duelist picks 1-2 follow
+    // launch-week guides (mines, Diamond form, spears, hook); the rest are kit-based on a 275-health Strategist.
+    V: [
+      ["Peni Parker", "Mines punish every warp-in and the second ult press drops him in the middle of them"],
+      ["Emma Frost", "Diamond form shrugs off the dive and CC catches him mid-landing"],
+      ["The Thing", "Yancy Street Charge cuts off his teleport routes and he can't out-trade a brawler"],
+    ],
+    D: [
+      ["Namor", "Spears and turrets zone out his landing spots"],
+      ["Winter Soldier", "Bionic Hook yanks him out of a warp and finishes a 275-health target"],
+      ["Hela", "Headshots a 275-health Strategist from range"],
+    ],
+    S: [
+      ["Mantis", "Sleep stops the teleport chain (shorter after the S11 nerf, still a hard stop)"],
+      ["Cloak & Dagger", "Blind breaks his sword and grenade tracking"],
+      ["Luna Snow", "Freeze catches him before the third Smoke Shift press"],
+    ],
+  },
+  "Rocket Raccoon": {
+    V: [
+      ["Venom", "Chases the wall-crawl and breaks the revive beacon"],
+      ["Captain America", "Hunts him through every dash and scurry"],
+      ["Hulk", "Splash damage clips the tiny trash panda"],
+    ],
+    D: [
+      ["Psylocke", "Finds him, bursts him, and breaks the beacon"],
+      ["Spider-Man", "Tracks the dash and finishes the small hitbox"],
+      ["Storm", "AoE catches him along walls and ceilings"],
+    ],
+    S: [
+      ["Mantis", "Sleep ends the scamper instantly"],
+      ["Luna Snow", "Out-heals his beam in the support duel"],
+      ["Loki", "Out-values him and clones soak his damage"],
+    ],
+  },
+  "Ultron": {
+    V: [
+      ["Devil Dinosaur", "Impact Beam swats the flying healer down"],
+      ["Doctor Strange", "Flies up and duels him in his own airspace"],
+      ["Magneto", "A metal robot vs the master of magnetism — and shields"],
+    ],
+    D: [
+      ["The Punisher", "Hitscan turns the drone swarm into scrap"],
+      ["Hela", "Picks him out of the sky from spawn"],
+      ["Hawkeye", "One arrow ends the age of Ultron"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Blind breaks his drone-beam value"],
+      ["Loki", "Clones scatter his drone targeting"],
+      ["Mantis", "Sleep drops him out of the air mid-ult"],
+    ],
+  },
+  "White Fox": {
+    V: [
+      ["Venom", "Dives her before the charm CC turns the fight"],
+      ["Captain America", "Pressure through the charm with shield up"],
+      ["Hulk", "Tanks the charm and deletes her anyway"],
+    ],
+    D: [
+      ["Psylocke", "Stealth burst beats her charm reaction time"],
+      ["Spider-Man", "Combo kills her before the lifesteal ult saves her"],
+      ["Hela", "Bursts her at a range where charm never lands"],
+    ],
+    S: [
+      ["Mantis", "Sleep beats charm in the CC support duel"],
+      ["Luna Snow", "Her own Kumiho team-up partner out-sustains her 1v1"],
+      ["Loki", "Clones bait the charm and steal her lifesteal ult"],
+    ],
+  },
+};
+
+/* ══════════ APP ══════════ */
+const ROLE = {
+  V: { label: "Vanguard", alt: "Tank", color: "#FFB454", dim: "rgba(255,180,84,0.14)" },
+  D: { label: "Duelist", alt: "DPS", color: "#FF5470", dim: "rgba(255,84,112,0.14)" },
+  S: { label: "Strategist", alt: "Healer", color: "#4ADEB8", dim: "rgba(74,222,184,0.14)" },
+};
+
+const state = { tab: "solo", roleFilter: "ALL", selected: null, page: 0, query: "", team: [], teamView: "pick", teamPage: 0, teamRoleFilter: "ALL", teamQuery: "", banComp: [], banRoleFilter: "ALL", banQuery: "" };
+
+const heroRole = (name) => { const h = HEROES.find((x) => x.name === name); return h ? h.role : "D"; };
+
+// ─── Meta tier (Counterwatch shrunk win rate, all ranks, Season 11.5 launch — updated Dec 11 2026) ───
+// Used ONLY as a tie-breaker between heroes that already counter the enemy, and to
+// flag picks that are weak in the current meta. Matchup data still decides who counters whom.
+const TIER = {
+  // Season 11.5 — Counterwatch shrunk win rate, all ranks, pulled Dec 11 2026. The data window is Nov 14 – Dec 11,
+  // i.e. all of Season 11 but BEFORE the 11.5 patch, so it does not reflect the Dec 11 balance changes.
+  // Deadpool is one flex hero here; Counterwatch splits his kits (Strategist C 49.4%, Duelist D 47.1%, Vanguard F 46.8%).
+  "Peni Parker":"S","Ultron":"S","Gorr the God Butcher":"S","Storm":"S","Magik":"S","Mantis":"S","Mister Fantastic":"S","Rocket Raccoon":"S","Hulk":"S","Angela":"S",
+  "Thor":"A","Captain America":"A","Adam Warlock":"A","Rogue":"A","Scarlet Witch":"A","Daredevil":"A","Iron Man":"A",
+  "Hela":"B","Devil Dinosaur":"B","Blade":"B","Doctor Strange":"B","Iron Fist":"B","Black Panther":"B","Venom":"B","Jubilee":"B","Star-Lord":"B","Human Torch":"B","The Hood":"B","Groot":"B","Spider-Man":"B","Psylocke":"B",
+  "Loki":"C","Nightcrawler":"C","White Fox":"C","Emma Frost":"C","Hawkeye":"C","Invisible Woman":"C","Black Cat":"C","Winter Soldier":"C",
+  "Deadpool":"D","Gambit":"D","Moon Knight":"D","Magneto":"D","Namor":"D","Jeff the Land Shark":"D","Luna Snow":"D","The Thing":"D","Wolverine":"D","Cloak & Dagger":"D","Phoenix":"D","Black Widow":"D",
+  "Elsa Bloodstone":"F","Cyclops":"F","Squirrel Girl":"F","The Punisher":"F",
+  // Dracula launched Dec 11 and has no Counterwatch rating yet — held at C (neutral) until real data exists.
+  "Dracula":"C",
+};
+
+// ─── Season 11.5 balance changes (patch 20261211, Dec 11 2026) ───
+// Sources: Timesaver and GameRant patch-note write-ups; numbers are as those pages report them.
+const PATCH_LABEL = "Season 11.5 · Dec 11 2026";
+const PATCH_NOTES = {
+  "Peni Parker": { kind: "nerf", changes: ["Cyber-Webs no longer heal or speed up allies", "Bionic Spider-Nest health 350 → 300", "Rocket Raccoon Team-Up nest health 250 → 200"] },
+  "Devil Dinosaur": { kind: "nerf", changes: ["Impact Beam no longer slows", "Frenzied Feast: first four strikes 8% → 6% max health"] },
+  "Doctor Strange": { kind: "nerf", changes: ["Maelstrom of Madness conversion 1.3 → 1.2 per Dark Magic (130 → 120)", "Same cut on the Hulk (Gamma Maelstrom) and Invisible Woman (Psionic Vortex) Team-Ups"] },
+  "Groot": { kind: "mixed", changes: ["Base health 850 → 825", "Strangling Prison 40/s → 50/s", "Jeff the Land Shark Team-Up barrier 400 → 350"] },
+  "Rogue": { kind: "nerf", changes: ["Ability Absorption debuffs removed", "First Fatal Attraction strike no longer launches"] },
+  "The Hood": { kind: "nerf", changes: ["Abyssal Veil no longer blinds", "Moon Knight Team-Up: Lunar Barrier explosion loses its damage and healing reduction"] },
+  "Captain America": { kind: "mixed", changes: ["Sentinel Strike throw damage 45 → 50", "Shield recovery delay 4s → 2s", "Super-Soldier Slam no longer launches", "Living Legend Shield 350 → 300 (reported by GameRant only)", "Thor Team-Up: Lightning Shield throw 45 → 50 and it now homes"] },
+  "Hela": { kind: "nerf", changes: ["Nightsword Thorn max falloff now reached at 30m (damage at 30m 66 → 60)", "Soul Drainer cooldown 10s → 12s"] },
+  "Psylocke": { kind: "nerf", changes: ["Psionic Crossbow damage 12 → 11", "Psi-Blade Dash damage 50 → 40"] },
+  "Daredevil": { kind: "nerf", changes: ["Devil's Throw loses its slow; damage 30 → 25", "Black Widow Team-Up slow 40% → 25%"] },
+  "Mister Fantastic": { kind: "nerf", changes: ["The Thing Team-Up: Clobberin' max-charge damage 100 → 90", "Bonus health 75 → 50, range 20m → 15m"] },
+  "Winter Soldier": { kind: "nerf", changes: ["Ceaseless Charge bonus health cap 150 → 100"] },
+  "Phoenix": { kind: "mixed", changes: ["Hela Team-Up: Circle of Life loses its Healing Reduction", "First-stage damage 15 → 20", "Netherfire cooldown 10s → 8s"] },
+  "Elsa Bloodstone": { kind: "rework", changes: ["Smoky Snare is now visible on cast but can't be destroyed before it triggers"] },
+  "Gorr the God Butcher": { kind: "mixed", changes: ["Living Abyss startup 12 → 4 frames", "Living Abyss cooldown 12s → 15s"] },
+  "Blade": { kind: "mixed", changes: ["Hunter's Shotgun falloff reshaped (now 60% at 20m, was 50% at 30m)", "Bloodline Awakening stacks per slash 1 → 2"] },
+  "Cyclops": { kind: "mixed", changes: ["Gambit Team-Up: +12% Optic Blast and +8% Concussive Beam attack speed", "Phoenix Team-Up burn 14/s → 10/s"] },
+  "Star-Lord": { kind: "mixed", changes: ["Element Guns spread tightened (0.24m → 0.2m at 10m)", "Blaster Barrage gives 40% damage reduction while casting, but cooldown 8s → 12s"] },
+  "Black Cat": { kind: "buff", changes: ["Mento-Fish and Chernobog's Crystal Fortune cost 300 → 200", "Mento-Fish slow replaced by 20/s area damage", "Faltine Flame Orb deals 15/s to locked-on enemies, who stay revealed 3s"] },
+  "The Punisher": { kind: "buff", changes: ["Adjudication damage 19 → 20", "No longer slowed while not firing during Final Judgement", "Daredevil Team-Up piercing round 20 → 21"] },
+  "Deadpool": { kind: "mixed", changes: ["All roles: upgrade XP requirement cut to 80%, less screen obstruction, faster Gambit Team-Up dash", "Vanguard: Bunny Bounce cooldown 6s → 3s (buff)", "Duelist: Bunny Hop bonus health removed; Healing Factor 50/s → 60/s and 4s → 5s", "Strategist: no other changes"] },
+  "Gambit": { kind: "nerf", changes: ["Ragin' Royal Flush ally ult-charge boost 20% → 10%", "Ult healing 55/s → 60/s", "Jubilee Team-Up: deflecting with Sparkling Staff restores a card"] },
+  "Invisible Woman": { kind: "nerf", changes: ["Guardian Shield 200 → 150, regen 34/s → 30/s, post-break cooldown 6s → 5s", "Human Torch Team-Up: Flame Shield 300 → 225 (enhanced 400 → 300), damage boost 20% → 12%", "Mister Fantastic Team-Up: stealth return 1s → 0.6s"] },
+  "Mantis": { kind: "nerf", changes: ["Life Energy Blast falloff now starts at 20m, reaching 85% at 40m"] },
+  "Nightcrawler": { kind: "nerf", changes: ["Magik Team-Up: Hope & Soul self-heal 40 → 30"] },
+  "Cloak & Dagger": { kind: "buff", changes: ["Lightforce Dagger damage 18 → 20, projectile speed 60 → 80 m/s", "Eternal Bond ult damage 30/s → 45/s"] },
+  "White Fox": { kind: "buff", changes: ["Fox Form Awakening cooldown 15s → 12s", "Yeowoo Guseul range 35m → 40m, bounce speed 80 → 100 m/s", "Claw Strike range 4m → 5m"] },
+  "Dracula": { kind: "new", changes: ["New Vanguard, released with Season 11.5", "Team-Ups: Vampiric Verses (Doctor Strange) and Feast of Fangs (Wolverine)"] },
+};
+const PATCH_KIND = { buff: "▲ Buffed", nerf: "▼ Nerfed", mixed: "◆ Mixed", rework: "◆ Reworked", new: "★ New" };
+function patchBadge(name) {
+  const n = PATCH_NOTES[name];
+  return n ? `<span class="pBadge ${n.kind}" title="${PATCH_KIND[n.kind].slice(2)} in ${PATCH_LABEL}">${PATCH_KIND[n.kind].slice(0, 1)}</span>` : "";
+}
+function patchBoxHTML(name) {
+  const n = PATCH_NOTES[name];
+  if (!n) return `<div class="patchBox none"><div class="patchHead">${PATCH_LABEL} — no direct changes</div></div>`;
+  return `<div class="patchBox ${n.kind}"><div class="patchHead">${PATCH_LABEL}<span class="pBadge ${n.kind}">${PATCH_KIND[n.kind]}</span></div><ul>${n.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
+}
+
+// "Hulk" maps to Counterwatch's "Bruce Banner" A-tier entry. Deadpool listed once (C) as the app
+// treats him as one flex hero, though Counterwatch now splits his three role-kits separately.
+const TIER_RANK = { S:0, A:1, B:2, C:3, D:4, F:5 };
+const TIER_COLOR = { S:"#FF5470", A:"#FFB454", B:"#4ADEB8", C:"#7d86a3", D:"#7d86a3", F:"#5d6685" };
+const tierOf = (name) => TIER[name] || "C";
+const isWeakMeta = (name) => TIER_RANK[tierOf(name)] >= TIER_RANK["D"]; // D or F
+
+// ─── Ban priority (Season 11.5 launch, Counterwatch ban rates, Dec 2026). This is "how oppressive / frustrating to face" — a
+// separate axis from raw tier. High = the hero swings games or is miserable to play against.
+// Scale 0–10. Used alongside how hard a hero counters YOUR planned comp.
+const BAN_PRIORITY = {
+  // Season 11.5 launch — Counterwatch ban rates (Competitive, all ranks, last 8 weeks, pulled Dec 11 2026; ~70k matches,
+  // all pre-11.5 so Dracula isn't in it). Scale: ≥50% = 10, 38–39% = 9, 28% = 8, 22% = 7, 16–19% = 6, 14% = 5,
+  // 9–11% = 4, 5–6% = 3. Heroes under ~5% fall back to the default of 2.
+  "Devil Dinosaur": 10, "Peni Parker": 9, "Phoenix": 9, "Spider-Man": 8, "Gambit": 7,
+  "Emma Frost": 6, "Winter Soldier": 6, "Elsa Bloodstone": 6, "Gorr the God Butcher": 6,
+  "Black Panther": 5, "Hela": 5, "Namor": 4, "Psylocke": 4, "Scarlet Witch": 4,
+  "Cloak & Dagger": 3, "Daredevil": 3, "Groot": 3,
+};
+const banPriorityOf = (name) => BAN_PRIORITY[name] || 2;
+
+// Reverse the counter data: for a planned hero, who shows up as a counter TO them?
+// Returns a map of counter-name -> how hard (rank1=3,rank2=2,rank3=1), summed if a hero
+// counters several of your picks.
+function threatsToComp(comp) {
+  const threat = {};
+  for (const mine of comp) {
+    const c = COUNTERS[mine];
+    if (!c) continue;
+    for (const r of ["V", "D", "S"]) {
+      c[r].forEach(([name], i) => {
+        if (!threat[name]) threat[name] = { weight: 0, into: [] };
+        threat[name].weight += 3 - i;
+        if (!threat[name].into.includes(mine)) threat[name].into.push(mine);
+      });
+    }
+  }
+  return threat;
+}
+
+const initials = (name) => name
+  .replace("The ", "")
+  .split(/[\s&-]+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0])
+  .join("")
+  .toUpperCase();
+
+// Hero portrait support: drop images into an /icons folder in the repo,
+// named after each hero, lowercase, spaces → hyphens, "&" → "and".
+// e.g. icons/spider-man.png, icons/cloak-and-dagger.png, icons/jeff-the-land-shark.png
+// PNG, JPG, or WEBP all work — the app tries .png first, then .webp, then .jpg.
+// Missing images automatically fall back to the initials badge.
+const slug = (name) => name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const avaHTML = (name, color) => {
+  const s = slug(name);
+  return `<div class="ava" style="background:${color}">${initials(name)}<img src="icons/${s}.png" alt="" loading="lazy" onerror="if(this.src.endsWith('.png')){this.src='icons/${s}.webp'}else if(this.src.endsWith('.webp')){this.src='icons/${s}.jpg'}else{this.remove()}"></div>`;
+};
+
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const view = document.getElementById("view");
+const tabSolo = document.getElementById("tabSolo");
+const tabBans = document.getElementById("tabBans");
+const tabTeam = document.getElementById("tabTeam");
+
+tabSolo.addEventListener("click", () => { state.tab = "solo"; state.lastHeard = ""; render(); });
+tabBans.addEventListener("click", () => { state.tab = "bans"; state.lastHeard = ""; render(); });
+tabTeam.addEventListener("click", () => { state.tab = "team"; state.lastHeard = ""; render(); });
+
+function pick(name) { state.selected = name; state.page = 0; state.tuIdx = 0; state.lastHeard = ""; render(); window.scrollTo({ top: 0 }); }
+
+function render() {
+  tabSolo.classList.toggle("on", state.tab === "solo");
+  tabBans.classList.toggle("on", state.tab === "bans");
+  tabTeam.classList.toggle("on", state.tab === "team");
+
+  if (state.tab === "bans") { renderBans(); return; }
+  if (state.tab === "team") { renderTeam(); return; }
+
+  if (state.selected) { renderDetail(); } else { renderGrid(); }
+}
+
+function renderGrid() {
+  const q = state.query.trim().toLowerCase();
+  const heroes = HEROES.filter((h) =>
+    (state.roleFilter === "ALL" || h.role === state.roleFilter) &&
+    (!q || h.name.toLowerCase().includes(q))
+  );
+
+  const pills = ["ALL", "V", "D", "S"].map((r) => {
+    const on = state.roleFilter === r;
+    const styleOn = on ? `style="background:${r === "ALL" ? "#e9ecf5" : ROLE[r].color}"` : "";
+    const label = r === "ALL" ? "All" : `${ROLE[r].label}<small>${ROLE[r].alt}</small>`;
+    return `<button class="pill ${on ? "on" : ""}" ${styleOn} data-role="${r}">${label}</button>`;
+  }).join("");
+
+  const chips = heroes.map((h) => `
+    <button class="chip" style="border-left-color:${ROLE[h.role].color}" data-hero="${esc(h.name)}">
+      ${avaHTML(h.name, ROLE[h.role].color)}
+      <div>
+        <div class="chipName">${esc(h.name)}${h.flex ? '<span class="flexBadge">FLEX</span>' : ""}${patchBadge(h.name)}</div>
+        <div class="chipRole" style="color:${ROLE[h.role].color}">${ROLE[h.role].label}</div>
+      </div>
+    </button>`).join("");
+
+  view.innerHTML = `
+    <div class="toolbar">
+      ${pills}
+      <input class="search" id="search" placeholder="Search hero…" value="${esc(state.query)}">
+      <button class="micBtn ${listening ? "live" : ""}" id="mic" title="Say a hero's name to open their counters">${listening ? "⏹ Listening…" : "🎤 Voice"}</button>
+      <div class="heard" id="heard">${state.lastHeard || ""}</div>
+    </div>
+    <div class="patchLegend"><span class="pBadge buff">▲</span>buffed <span class="pBadge nerf" style="margin-left:10px">▼</span>nerfed <span class="pBadge mixed" style="margin-left:10px">◆</span>mixed / reworked <span class="pBadge new" style="margin-left:10px">★</span>new — in ${PATCH_LABEL}</div>
+    <div class="grid">
+      ${chips || `<div class="empty" style="grid-column:1/-1"><h3>No heroes match</h3><p>Try a shorter search or switch the role filter back to All.</p></div>`}
+    </div>`;
+
+  view.querySelectorAll(".pill").forEach((b) =>
+    b.addEventListener("click", () => { state.roleFilter = b.dataset.role; render(); }));
+  view.querySelectorAll(".chip").forEach((b) =>
+    b.addEventListener("click", () => pick(b.dataset.hero)));
+  view.querySelector("#mic").addEventListener("click", toggleMic);
+  const search = view.querySelector("#search");
+  search.addEventListener("input", (e) => {
+    state.query = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const s2 = view.querySelector("#search");
+    s2.focus(); s2.setSelectionRange(pos, pos);
+  });
+}
+
+// Balanced blend: each counter gets a matchup score (rank 1 = 3, rank 2 = 2, rank 3 = 1)
+// and a meta score from its current tier (S = 2.5 → F = 0). Both are weighted so a hero
+// must be a strong matchup AND in good standing to lead — but a top paper-counter still
+// stays in the running rather than vanishing. Matchup is weighted a touch higher so a
+// hard counter is never buried by a hero that doesn't actually beat the target.
+const TIER_SCORE = { S: 2.5, A: 2.0, B: 1.5, C: 1.0, D: 0.5, F: 0 };
+const MATCHUP_W = 1.15;
+const META_W = 1.0;
+
+function tierAdjust(list) {
+  return list
+    .map(([name, why], i) => {
+      const matchup = (3 - i) * MATCHUP_W;          // 3,2,1 by original paper rank
+      const meta = TIER_SCORE[tierOf(name)] * META_W;
+      return { name, why, score: matchup + meta, base: i };
+    })
+    .sort((a, b) => b.score - a.score || a.base - b.base)
+    .map((x) => [x.name, x.why]);
+}
+
+const tierBadge = (name) => {
+  const t = tierOf(name);
+  const weak = isWeakMeta(name);
+  return `<span class="tierBadge" style="color:${TIER_COLOR[t]};border-color:${TIER_COLOR[t]}">${t}</span>` +
+    (weak ? `<span class="weakBadge" title="Low win rate in the current patch">weak pick</span>` : "");
+};
+
+function counterCardsHTML(name, data, page, tuEntry) {
+  const boosted = new Set(tuEntry ? tuEntry.boost : []);
+  // Apply Team-Up counter swaps: some Team-Ups genuinely change who the right answer is
+  let d = data;
+  const swappedIn = new Set();
+  if (tuEntry && tuEntry.swaps) {
+    d = { V: [...data.V], D: [...data.D], S: [...data.S] };
+    for (const s of tuEntry.swaps) {
+      const i = d[s.r].findIndex(([n]) => n === s.out);
+      if (i >= 0) { d[s.r][i] = s.in; swappedIn.add(s.in[0]); }
+    }
+  }
+  return ["V", "D", "S"].map((r) => {
+    const entry = d[r][page];
+    if (!entry) return `
+      <div class="card dead" style="border-top-color:${ROLE[r].color}">
+        <div class="cardRole" style="color:${ROLE[r].color}">${ROLE[r].label}</div>
+        <div class="why">No more ranked counters in this role.</div>
+      </div>`;
+    const [cname, why] = entry;
+    return `
+      <button class="card" data-hero="${esc(cname)}" title="See counters for ${esc(cname)}"
+        style="border-top-color:${ROLE[r].color};background:linear-gradient(180deg, ${ROLE[r].dim}, #11162b 55%)">
+        <div class="cardRole" style="color:${ROLE[r].color}">${ROLE[r].label} pick</div>
+        <div class="cardHero">
+          ${avaHTML(cname, ROLE[r].color)}
+          <div class="cardName">${esc(cname)}</div>
+          ${tierBadge(cname)}
+        </div>
+        <div class="why">${esc(why)}</div>
+        ${swappedIn.has(cname) ? '<span class="boostChip" style="background:rgba(255,180,84,.14);color:#FFB454">⇄ Team-Up pick</span>' : boosted.has(cname) ? '<span class="boostChip">↑ stronger vs this Team-Up</span>' : ""}
+      </button>`;
+  }).join("");
+}
+
+function renderDetail() {
+  const name = state.selected;
+  const role = heroRole(name);
+  const raw = COUNTERS[name];
+  const data = { V: tierAdjust(raw.V), D: tierAdjust(raw.D), S: tierAdjust(raw.S) };
+  const maxPage = Math.max(data.V.length, data.D.length, data.S.length) - 1;
+  state.page = Math.min(state.page, maxPage);
+
+  const tus = TEAMUPS[name] || null;
+  // Every hero has a Team-Up equipped in Season 9 — no baseline slide. Slide 0 = first option.
+  const slideCount = tus ? tus.length : 1;
+  state.tuIdx = Math.min(state.tuIdx || 0, slideCount - 1);
+  const tuEntry = tus ? tus[state.tuIdx] : null;
+
+  const tuSlides = tus
+    ? tus.map((t) => `
+    <div class="tuSlide">
+      <div class="tuName">${esc(t.name)}</div>
+      <div class="tuPartner">Enhanced with: ${esc(t.partner)}</div>
+      <div class="tuEffect">${esc(t.effect)}</div>
+      <div class="tuNote">${esc(t.note)}</div>
+    </div>`)
+    : [`
+    <div class="tuSlide" style="border-top-color:#5d6685">
+      <div class="tuName" style="color:#8b93ad">Team-Up intel pending</div>
+      <div class="tuPartner">${esc(name)}'s Season 9 Team-Up options haven't been verified yet</div>
+      <div class="tuEffect">Counters below are baseline matchups. Verified Team-Up breakdowns are being added hero by hero — effects for most of the 54 overhauled Team-Ups aren't published anywhere reliable yet.</div>
+    </div>`];
+
+  view.innerHTML = `
+    <button class="back" id="back">← All heroes</button>
+    <div class="heroHead" style="border-left:4px solid ${ROLE[role].color}">
+      ${avaHTML(name, ROLE[role].color)}
+      <div>
+        <div class="heroName">${esc(name)}</div>
+        <div class="chipRole" style="color:${ROLE[role].color}">${ROLE[role].label} · ${ROLE[role].alt}</div>
+      </div>
+    </div>
+    ${patchBoxHTML(name)}
+    <div class="tuWrap">
+      <button class="tuArrow" id="tuPrev" ${state.tuIdx === 0 ? "disabled" : ""}>‹</button>
+      <div class="tuViewport"><div class="tuTrack" id="tuTrack" style="transform:translateX(-${state.tuIdx * 100}%)">${tuSlides.join("")}</div></div>
+      <button class="tuArrow" id="tuNext" ${state.tuIdx >= slideCount - 1 ? "disabled" : ""}>›</button>
+    </div>
+    ${slideCount > 1 ? `<div class="tuDots" id="tuDots">${tuSlides.map((_, i) => `<button class="tuDot ${i === state.tuIdx ? "on" : ""}" data-i="${i}"></button>`).join("")}</div>` : '<div style="margin-bottom:14px"></div>'}
+    <div class="pager">
+      <button class="navBtn" id="prev" ${state.page === 0 ? "disabled" : ""}>← Prev</button>
+      <div class="pagerLabel">Counter rank <b>#${state.page + 1}</b> of ${maxPage + 1}</div>
+      <button class="navBtn" id="next" ${state.page >= maxPage ? "disabled" : ""}>Next →</button>
+    </div>
+    <div class="cards" id="cards">${counterCardsHTML(name, data, state.page, tuEntry)}</div>
+    <div class="hint">Tip: tap any counter card to jump to that hero's own counters. Order blends matchup strength with current win-rate tier — a pick has to counter the target and be performing well to lead. The letter badge is the hero's meta tier (S best, F worst); "weak pick" flags a counter that works on paper but is underperforming this patch — fine in a pinch, but there's usually a stronger option.${tus ? " Team-Up notes are kit-based reads, not tracker data — no site measures matchups per Team-Up yet." : ""}</div>`;
+
+  const wireCards = () => view.querySelectorAll(".card[data-hero]").forEach((b) =>
+    b.addEventListener("click", () => pick(b.dataset.hero)));
+
+  view.querySelector("#back").addEventListener("click", () => { state.selected = null; state.tuIdx = 0; render(); });
+  view.querySelector("#prev").addEventListener("click", () => { if (state.page > 0) { state.page--; render(); } });
+  view.querySelector("#next").addEventListener("click", () => { if (state.page < maxPage) { state.page++; render(); } });
+  wireCards();
+
+  if (tus && slideCount > 1) {
+    // Slide in place: animate the track transform, then refresh only the cards so the
+    // CSS transition isn't destroyed by a full re-render.
+    const goTo = (idx) => {
+      state.tuIdx = Math.max(0, Math.min(idx, slideCount - 1));
+      view.querySelector("#tuTrack").style.transform = `translateX(-${state.tuIdx * 100}%)`;
+      view.querySelector("#tuPrev").disabled = state.tuIdx === 0;
+      view.querySelector("#tuNext").disabled = state.tuIdx >= slideCount - 1;
+      view.querySelectorAll(".tuDot").forEach((d, i) => d.classList.toggle("on", i === state.tuIdx));
+      const entry = tus[state.tuIdx];
+      const cardsEl = view.querySelector("#cards");
+      cardsEl.classList.remove("tuAnim");
+      void cardsEl.offsetWidth; // restart the card entry animation
+      cardsEl.innerHTML = counterCardsHTML(name, data, state.page, entry);
+      cardsEl.classList.add("tuAnim");
+      wireCards();
+    };
+    view.querySelector("#tuPrev").addEventListener("click", () => goTo(state.tuIdx - 1));
+    view.querySelector("#tuNext").addEventListener("click", () => goTo(state.tuIdx + 1));
+    view.querySelectorAll(".tuDot").forEach((d) => d.addEventListener("click", () => goTo(+d.dataset.i)));
+  }
+}
+
+/* ══════════ VOICE INPUT ══════════ */
+// Speech recognition mangles Marvel names constantly, so matching is alias-driven.
+// Longest aliases match first so "sue storm" lands on Invisible Woman, not Storm.
+const ALIASES = {
+  "Angela": ["angela"],
+  "Captain America": ["captain america", "captain", "cap"],
+  "Devil Dinosaur": ["devil dinosaur", "devil dino", "dinosaur", "dino"],
+  "Doctor Strange": ["doctor strange", "dr strange", "strange"],
+  "Emma Frost": ["emma frost", "emma"],
+  "Groot": ["groot", "grout", "root"],
+  "Hulk": ["hulk", "the hulk"],
+  "Magneto": ["magneto"],
+  "Peni Parker": ["peni parker", "penny parker", "peni", "penny"],
+  "Rogue": ["rogue"],
+  "The Hood": ["the hood", "hood", "parker robbins"],
+  "The Thing": ["the thing", "thing", "ben grimm"],
+  "Thor": ["thor"],
+  "Venom": ["venom"],
+  "Black Cat": ["black cat", "felicia"],
+  "Black Panther": ["black panther", "panther"],
+  "Black Widow": ["black widow", "widow", "natasha"],
+  "Blade": ["blade"],
+  "Cyclops": ["cyclops", "scott summers", "psyclops"],
+  "Daredevil": ["daredevil", "dare devil", "matt murdock"],
+  "Deadpool": ["deadpool", "dead pool", "wade"],
+  "Elsa Bloodstone": ["elsa bloodstone", "elsa", "bloodstone"],
+  "Gorr the God Butcher": ["gorr the god butcher", "gorr", "god butcher"],
+  "Hawkeye": ["hawkeye", "hawk eye", "hawk i"],
+  "Hela": ["hela", "hella", "heela", "haila", "hala"],
+  "Human Torch": ["human torch", "torch", "johnny storm", "johnny"],
+  "Iron Fist": ["iron fist", "fist"],
+  "Jubilee": ["jubilee"],
+  "Iron Man": ["iron man", "ironman", "tony stark", "tony"],
+  "Magik": ["magik", "magic", "illyana"],
+  "Mister Fantastic": ["mister fantastic", "mr fantastic", "fantastic", "reed"],
+  "Moon Knight": ["moon knight", "moonlight", "moon night", "moonknight"],
+  "Namor": ["namor", "name or", "namour"],
+  "Phoenix": ["phoenix", "jean grey", "jean gray", "jean"],
+  "Psylocke": ["psylocke", "psy lock", "psylock", "silok", "cylock", "sai lock"],
+  "Scarlet Witch": ["scarlet witch", "wanda", "witch", "scarlett witch"],
+  "Spider-Man": ["spider man", "spiderman", "spidey", "peter parker"],
+  "Squirrel Girl": ["squirrel girl", "squirrel"],
+  "Star-Lord": ["star lord", "starlord", "quill"],
+  "Storm": ["storm", "ororo"],
+  "The Punisher": ["the punisher", "punisher", "frank castle", "frank"],
+  "Winter Soldier": ["winter soldier", "bucky"],
+  "Wolverine": ["wolverine", "logan", "wolvie"],
+  "Adam Warlock": ["adam warlock", "adam", "warlock"],
+  "Cloak & Dagger": ["cloak and dagger", "cloak dagger", "cloak", "dagger"],
+  "Gambit": ["gambit", "remy"],
+  "Invisible Woman": ["invisible woman", "sue storm", "invisible", "sue"],
+  "Jeff the Land Shark": ["jeff the land shark", "land shark", "jeff", "shark"],
+  "Loki": ["loki", "low key", "lokey"],
+  "Luna Snow": ["luna snow", "luna"],
+  "Mantis": ["mantis", "mantes"],
+  "Dracula": ["dracula", "drac", "count dracula", "vampire lord"],
+  "Nightcrawler": ["nightcrawler", "night crawler", "kurt", "kurt wagner", "bamf"],
+  "Rocket Raccoon": ["rocket raccoon", "rocket", "raccoon"],
+  "Ultron": ["ultron"],
+  "White Fox": ["white fox", "fox"],
+};
+
+// Pre-sort: longest alias first so multi-word names win before single-word fragments
+const ALIAS_LIST = Object.entries(ALIASES)
+  .flatMap(([hero, list]) => list.map((a) => ({ hero, alias: a })))
+  .sort((a, b) => b.alias.length - a.alias.length);
+
+function parseHeroes(transcript) {
+  let text = " " + transcript.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ") + " ";
+  const found = [];
+  for (const { hero, alias } of ALIAS_LIST) {
+    const re = new RegExp("\\b" + alias.replace(/\s+/g, "\\s+") + "\\b");
+    if (re.test(text)) {
+      text = text.replace(re, " "); // consume so fragments can't double-match
+      if (!found.includes(hero)) found.push(hero);
+    }
+  }
+  return found;
+}
+
+let rec = null, listening = false;
+function setHeard(text, html) {
+  const h = document.getElementById("heard");
+  if (!h) return;
+  if (html) h.innerHTML = text; else h.textContent = text;
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    setHeard("Voice input isn't supported in this browser — but tap the search box and use your keyboard's mic button instead.", true);
+    return;
+  }
+  if (listening && rec) { try { rec.stop(); } catch (e) {} return; }
+
+  rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  let finalText = "";
+
+  rec.onstart = () => {
+    listening = true;
+    const btn = document.getElementById("mic");
+    if (btn) { btn.classList.add("live"); btn.textContent = "⏹ Listening…"; }
+    setHeard(state.tab === "solo"
+      ? "Say a hero — e.g. \u201cHela\u201d or \u201cluna snow\u201d"
+      : "Say the enemy heroes — e.g. \u201cSpider-Man, Hela, Luna, Venom\u201d");
+  };
+  rec.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript + " ";
+      else interim += e.results[i][0].transcript;
+    }
+    setHeard("Heard: \u201c" + (finalText + interim).trim() + "\u201d");
+  };
+  rec.onerror = (e) => {
+    listening = false;
+    const btn = document.getElementById("mic");
+    if (btn) { btn.classList.remove("live"); btn.textContent = "🎤 Voice"; }
+    setHeard(e.error === "not-allowed" || e.error === "service-not-allowed"
+      ? "Mic permission denied — allow microphone access for this site in your browser settings, or use the keyboard mic in the search box."
+      : "Didn't catch that — tap the mic and try again.", false);
+  };
+  rec.onend = () => {
+    listening = false;
+    const matched = parseHeroes(finalText);
+    if (state.tab === "solo") {
+      // Solo page: open the first hero named. Ignore the result if the user already navigated away.
+      if (state.selected) return;
+      if (matched.length) { pick(matched[0]); return; }
+      state.lastHeard = finalText.trim()
+        ? `Heard: \u201c${finalText.trim()}\u201d — matched <b>no hero names</b>`
+        : "";
+      render();
+      return;
+    }
+    const targetKey = state.tab === "bans" ? "banComp" : "team";
+    let added = 0;
+    for (const hero of matched) {
+      if (state[targetKey].length < 6 && !state[targetKey].includes(hero)) { state[targetKey].push(hero); added++; }
+    }
+    state.lastHeard = finalText.trim()
+      ? `Heard: \u201c${finalText.trim()}\u201d — matched <b>${added ? matched.join(", ") : "no hero names"}</b>`
+      : "";
+    render();
+  };
+  try {
+    rec.start();
+  } catch (e) {
+    // calling start() twice in quick succession throws on some browsers — reset cleanly
+    listening = false;
+    setHeard("Didn't catch that — tap the mic and try again.", false);
+  }
+}
+
+/* ══════════ TEAM ANALYZER ══════════ */
+// Playstyle tags used to read what an enemy comp is trying to do
+const TAGS = {
+  "Angela":["brawl","dive"], "Captain America":["dive","brawl"], "Devil Dinosaur":["brawl","dive"],
+  "Doctor Strange":["brawl","shield"], "Emma Frost":["brawl","antidive"], "Groot":["brawl","shield"],
+  "Hulk":["dive","brawl"], "Magneto":["shield","brawl"], "Peni Parker":["antidive","zone"],
+  "Rogue":["dive","air"], "The Hood":["brawl","poke"], "The Thing":["brawl","antidive"], "Thor":["brawl","dive"], "Venom":["dive"],
+  "Black Cat":["dive"], "Black Panther":["dive"], "Black Widow":["poke"], "Blade":["brawl","dive"],
+  "Cyclops":["poke"], "Daredevil":["dive","brawl"], "Deadpool":["dive","brawl"], "Elsa Bloodstone":["brawl"],
+  "Gorr the God Butcher":["dive","brawl"],
+  "Hawkeye":["poke"], "Hela":["poke"], "Human Torch":["air","poke"], "Iron Fist":["dive"],
+  "Iron Man":["air","poke"], "Jubilee":["sustain"], "Nightcrawler":["dive","sustain"], "Dracula":["brawl"], "Magik":["dive"], "Mister Fantastic":["brawl"], "Moon Knight":["poke"],
+  "Namor":["poke","antidive"], "Phoenix":["poke"], "Psylocke":["dive"], "Scarlet Witch":["brawl"],
+  "Spider-Man":["dive"], "Squirrel Girl":["poke"], "Star-Lord":["poke"], "Storm":["air","poke"],
+  "The Punisher":["poke"], "Winter Soldier":["poke","brawl"], "Wolverine":["dive"],
+  "Adam Warlock":["sustain"], "Cloak & Dagger":["sustain"], "Gambit":["sustain","poke"],
+  "Invisible Woman":["sustain","antidive"], "Jeff the Land Shark":["sustain"], "Loki":["sustain"],
+  "Luna Snow":["sustain","antidive"], "Mantis":["sustain","antidive"], "Rocket Raccoon":["sustain"],
+  "Ultron":["sustain","air"], "White Fox":["sustain","antidive"],
+};
+
+const ARCHETYPES = {
+  dive: {
+    name: "Dive comp",
+    what: "They want to jump past your front line and collapse on your healers — kills happen in your backline, not at the choke.",
+    plan: "Group tight, save peel cooldowns for the engage, and make their entries painful. Anti-dive zone control and crowd control win this outright.",
+  },
+  poke: {
+    name: "Poke / siege comp",
+    what: "They want to sit at range, chip your team down, and win the fight before it ever starts. They thrive when you walk slowly into their sightlines.",
+    plan: "Shields neutralize their damage while you close distance — or skip the staring contest and dive their angles directly. Don't trade poke with a poke comp.",
+  },
+  brawl: {
+    name: "Brawl deathball",
+    what: "They want to group up and walk through you as one unit, winning extended close-range fights with sustain and raw front-line muscle.",
+    plan: "Don't meet them head-on. Kite, hold range, shred their tanks with percent damage, and punish the clump with big AoE ults.",
+  },
+  air: {
+    name: "Air superiority comp",
+    what: "Multiple fliers want to control the sky and rain damage from angles your team can't comfortably answer.",
+    plan: "Hitscan is non-negotiable — fliers melt against it. Add anti-air tools and force them to ground level where they're weakest.",
+  },
+  sustain: {
+    name: "Sustain / triple-support comp",
+    what: "With three healers, they want to out-last you — your damage gets healed back before kills confirm, and they win on ult economy.",
+    plan: "Stop trickling damage and start bursting. Coordinate ults to break through the healing, dive the supports directly, and win the ult-economy war.",
+  },
+  flex: {
+    name: "Balanced flex comp",
+    what: "No single dominant gameplan — they're running a standard mix and will adapt to whatever you show them.",
+    plan: "No comp-wide trick here, so win the individual matchups: counter their strongest carries directly and play your team's best heroes.",
+  },
+};
+
+function analyzeTeam(team) {
+  const counts = { dive: 0, poke: 0, brawl: 0, air: 0, sustain: 0 };
+  for (const name of team) {
+    for (const t of TAGS[name] || []) if (t in counts) counts[t]++;
+  }
+  // pick the dominant read; sustain needs a true triple-support to trigger
+  const supports = team.filter((n) => heroRole(n) === "S").length;
+  let key = "flex";
+  if (supports >= 3) key = "sustain";
+  else {
+    const order = ["dive", "air", "poke", "brawl"].sort((a, b) => counts[b] - counts[a]);
+    if (counts[order[0]] >= Math.max(2, Math.ceil(team.length / 3))) key = order[0];
+  }
+  // aggregate counters: rank 1 = 3pts, rank 2 = 2pts, rank 3 = 1pt, summed across their picks
+  const scores = { V: {}, D: {}, S: {} };
+  for (const enemy of team) {
+    const c = COUNTERS[enemy];
+    if (!c) continue;
+    for (const r of ["V", "D", "S"]) {
+      c[r].forEach(([name], i) => {
+        if (!scores[r][name]) scores[r][name] = { pts: 0, into: [] };
+        scores[r][name].pts += 3 - i;
+        scores[r][name].into.push(enemy);
+      });
+    }
+  }
+  const ranked = {};
+  for (const r of ["V", "D", "S"]) {
+    ranked[r] = Object.entries(scores[r])
+      .map(([name, v]) => {
+        // coverage (how many enemies this counters) leads; tier adds a real but
+        // secondary pull so a strong, in-meta hero wins ties over a weak paper counter
+        const tierBonus = TIER_SCORE[tierOf(name)] * 0.6;
+        return { name, into: v.into, score: v.pts + tierBonus };
+      })
+      .sort((a, b) => b.score - a.score);
+  }
+  return { arch: ARCHETYPES[key], ranked };
+}
+
+let speaking = false;
+function toggleSpeech(text, btn) {
+  if (!("speechSynthesis" in window)) { btn.textContent = "Voice not supported here"; return; }
+  if (speaking) { speechSynthesis.cancel(); speaking = false; btn.classList.remove("speaking"); btn.textContent = "🔊 Read it to me"; return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1.05;
+  u.onend = () => { speaking = false; btn.classList.remove("speaking"); btn.textContent = "🔊 Read it to me"; };
+  speaking = true; btn.classList.add("speaking"); btn.textContent = "⏹ Stop";
+  speechSynthesis.speak(u);
+}
+
+function renderTeam() {
+  if (state.teamView === "plan" && state.team.length) { renderPlan(); return; }
+
+  const q = state.teamQuery.trim().toLowerCase();
+  const heroes = HEROES.filter((h) =>
+    (state.teamRoleFilter === "ALL" || h.role === state.teamRoleFilter) &&
+    (!q || h.name.toLowerCase().includes(q)) &&
+    !state.team.includes(h.name)
+  );
+
+  const slots = state.team.map((n) => `
+    <span class="slot" style="border-color:${ROLE[heroRole(n)].color}">
+      ${avaHTML(n, ROLE[heroRole(n)].color)} ${esc(n)}
+      <button class="x" data-remove="${esc(n)}" title="Remove">×</button>
+    </span>`).join("") +
+    Array(Math.max(0, 6 - state.team.length)).fill('<span class="slotEmpty">+</span>').join("");
+
+  const pills = ["ALL", "V", "D", "S"].map((r) => {
+    const on = state.teamRoleFilter === r;
+    const styleOn = on ? `style="background:${r === "ALL" ? "#e9ecf5" : ROLE[r].color}"` : "";
+    const label = r === "ALL" ? "All" : `${ROLE[r].label}<small>${ROLE[r].alt}</small>`;
+    return `<button class="pill ${on ? "on" : ""}" ${styleOn} data-role="${r}">${label}</button>`;
+  }).join("");
+
+  const chips = heroes.map((h) => `
+    <button class="chip" style="border-left-color:${ROLE[h.role].color}" data-hero="${esc(h.name)}">
+      ${avaHTML(h.name, ROLE[h.role].color)}
+      <div>
+        <div class="chipName">${esc(h.name)}${h.flex ? '<span class="flexBadge">FLEX</span>' : ""}</div>
+        <div class="chipRole" style="color:${ROLE[h.role].color}">${ROLE[h.role].label}</div>
+      </div>
+    </button>`).join("");
+
+  view.innerHTML = `
+    <div class="tray">
+      <div class="trayLabel">Enemy team — tap heroes below or speak them (${state.team.length}/6)</div>
+      ${slots}
+      <button class="micBtn" id="mic" title="Speak the enemy team">🎤 Voice</button>
+      ${state.team.length ? '<button class="clearBtn" id="clear" title="Clear the enemy team">Clear</button>' : ""}
+      <button class="analyzeBtn" id="analyze" ${state.team.length === 0 ? "disabled" : ""}>Analyze</button>
+      <div class="heard" id="heard">${state.lastHeard || ""}</div>
+    </div>
+    <div class="toolbar">
+      ${pills}
+      <input class="search" id="tsearch" placeholder="Search hero…" value="${esc(state.teamQuery)}">
+    </div>
+    <div class="grid">${chips}</div>`;
+
+  view.querySelector("#mic").addEventListener("click", toggleMic);
+  const clearBtn = view.querySelector("#clear");
+  if (clearBtn) clearBtn.addEventListener("click", () => {
+    if (listening && rec) rec.stop();
+    state.team = [];
+    state.lastHeard = "";
+    render();
+  });
+
+  view.querySelectorAll(".pill").forEach((b) =>
+    b.addEventListener("click", () => { state.teamRoleFilter = b.dataset.role; render(); }));
+  view.querySelectorAll(".chip").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (state.team.length < 6) { state.team.push(b.dataset.hero); render(); }
+    }));
+  view.querySelectorAll(".x").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.team = state.team.filter((n) => n !== b.dataset.remove); render();
+    }));
+  view.querySelector("#analyze").addEventListener("click", () => {
+    state.teamView = "plan"; state.teamPage = 0; render();
+  });
+  const ts = view.querySelector("#tsearch");
+  ts.addEventListener("input", (e) => {
+    state.teamQuery = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const s2 = view.querySelector("#tsearch");
+    s2.focus(); s2.setSelectionRange(pos, pos);
+  });
+}
+
+function renderPlan() {
+  const { arch, ranked } = analyzeTeam(state.team);
+  const maxPage = Math.max(ranked.V.length, ranked.D.length, ranked.S.length, 1) - 1;
+  state.teamPage = Math.min(state.teamPage, maxPage);
+
+  const topNames = ["V","D","S"].map((r) => ranked[r][0] ? ranked[r][0].name : null).filter(Boolean);
+  const speech = `${arch.name}. ${arch.what} ${arch.plan} Top picks: ${topNames.join(", ")}.`;
+
+  const cards = ["V", "D", "S"].map((r) => {
+    const entry = ranked[r][state.teamPage];
+    if (!entry) return `
+      <div class="card dead" style="border-top-color:${ROLE[r].color}">
+        <div class="cardRole" style="color:${ROLE[r].color}">${ROLE[r].label}</div>
+        <div class="why">No more ranked picks in this role.</div>
+      </div>`;
+    return `
+      <button class="card" data-hero="${esc(entry.name)}" title="See counters for ${esc(entry.name)}"
+        style="border-top-color:${ROLE[r].color};background:linear-gradient(180deg, ${ROLE[r].dim}, #11162b 55%)">
+        <div class="cardRole" style="color:${ROLE[r].color}">${ROLE[r].label} pick</div>
+        <div class="cardHero">
+          ${avaHTML(entry.name, ROLE[r].color)}
+          <div class="cardName">${esc(entry.name)}</div>
+          ${tierBadge(entry.name)}
+        </div>
+        <div class="strongInto">Strong into: ${entry.into.map(esc).join(", ")}</div>
+      </button>`;
+  }).join("");
+
+  view.innerHTML = `
+    <button class="back" id="backEdit">← Edit enemy team</button>
+    <div class="plan">
+      <div class="planHead">
+        <div class="planTitle">${arch.name}</div>
+        <button class="speakBtn" id="speak">🔊 Read it to me</button>
+      </div>
+      <div class="planBody">
+        <b>What they're trying to do:</b> ${arch.what}<br><br>
+        <b>Your game plan:</b> ${arch.plan}
+      </div>
+    </div>
+    <div class="pager">
+      <button class="navBtn" id="prev" ${state.teamPage === 0 ? "disabled" : ""}>← Prev</button>
+      <div class="pagerLabel">Counter rank <b>#${state.teamPage + 1}</b> of ${maxPage + 1}</div>
+      <button class="navBtn" id="next" ${state.teamPage >= maxPage ? "disabled" : ""}>Next →</button>
+    </div>
+    <div class="cards">${cards}</div>
+    <div class="hint">Picks are scored across the whole enemy team — a hero that counters three of their picks outranks one that hard-counters a single pick. Tap a card to see that hero's own matchups.</div>`;
+
+  view.querySelector("#backEdit").addEventListener("click", () => {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    speaking = false;
+    state.teamView = "pick"; render();
+  });
+  view.querySelector("#speak").addEventListener("click", (e) => toggleSpeech(speech, e.currentTarget));
+  view.querySelector("#prev").addEventListener("click", () => { if (state.teamPage > 0) { state.teamPage--; render(); } });
+  view.querySelector("#next").addEventListener("click", () => { if (state.teamPage < maxPage) { state.teamPage++; render(); } });
+  view.querySelectorAll(".card[data-hero]").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.tab = "solo"; pick(b.dataset.hero);
+    }));
+}
+
+/* ══════════ BAN HELPER ══════════ */
+// Blends two signals equally: how oppressive a hero is in the current meta (BAN_PRIORITY)
+// and how hard it counters the comp you're planning to run (threatsToComp). A hero that's
+// both a meta menace AND a hard counter to your plan rises to the top. With no comp entered,
+// it falls back to a pure meta ban list.
+function banRecommendations(comp) {
+  const threat = threatsToComp(comp);
+  const maxThreat = Math.max(1, ...Object.values(threat).map((t) => t.weight));
+  const compSet = new Set(comp);
+  const recs = HEROES
+    .filter((h) => !compSet.has(h.name)) // never suggest banning your own pick
+    .map((h) => {
+      const meta = banPriorityOf(h.name);          // 0–10
+      const t = threat[h.name];
+      const compScore = t ? (t.weight / maxThreat) * 10 : 0; // 0–10 normalized
+      // equal weight when a comp is entered; pure meta when it isn't
+      const score = comp.length ? meta * 0.5 + compScore * 0.5 : meta;
+      let why, tag;
+      if (comp.length && t && meta >= 6) { tag = "both"; why = `Top meta threat <i>and</i> hard-counters your ${t.into.join(", ")}`; }
+      else if (comp.length && t) { tag = "comp"; why = `Counters your ${t.into.join(", ")}`; }
+      else if (meta >= 7) { tag = "meta"; why = "One of the strongest, most game-swinging picks this patch"; }
+      else { tag = "meta"; why = "Solid meta-strength ban"; }
+      return { name: h.name, role: h.role, score, tag, why, counters: t ? t.into : [] };
+    })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score);
+  return recs;
+}
+
+const TAG_LABEL = { both: "Meta + counter", comp: "Counters your comp", meta: "Meta threat" };
+const TAG_COLOR = { both: "#FF5470", comp: "#4ADEB8", meta: "#FFB454" };
+
+function renderBans() {
+  const q = state.banQuery.trim().toLowerCase();
+  const heroes = HEROES.filter((h) =>
+    (state.banRoleFilter === "ALL" || h.role === state.banRoleFilter) &&
+    (!q || h.name.toLowerCase().includes(q)) &&
+    !state.banComp.includes(h.name)
+  );
+
+  const slots = state.banComp.map((n) => `
+    <span class="slot" style="border-color:${ROLE[heroRole(n)].color}">
+      ${avaHTML(n, ROLE[heroRole(n)].color)} ${esc(n)}
+      <button class="x" data-remove="${esc(n)}" title="Remove">×</button>
+    </span>`).join("") +
+    Array(Math.max(0, 6 - state.banComp.length)).fill('<span class="slotEmpty">+</span>').join("");
+
+  const pills = ["ALL", "V", "D", "S"].map((r) => {
+    const on = state.banRoleFilter === r;
+    const styleOn = on ? `style="background:${r === "ALL" ? "#e9ecf5" : ROLE[r].color}"` : "";
+    const label = r === "ALL" ? "All" : `${ROLE[r].label}<small>${ROLE[r].alt}</small>`;
+    return `<button class="pill ${on ? "on" : ""}" ${styleOn} data-role="${r}">${label}</button>`;
+  }).join("");
+
+  const chips = heroes.map((h) => `
+    <button class="chip" style="border-left-color:${ROLE[h.role].color}" data-hero="${esc(h.name)}">
+      ${avaHTML(h.name, ROLE[h.role].color)}
+      <div>
+        <div class="chipName">${esc(h.name)}${h.flex ? '<span class="flexBadge">FLEX</span>' : ""}</div>
+        <div class="chipRole" style="color:${ROLE[h.role].color}">${ROLE[h.role].label}</div>
+      </div>
+    </button>`).join("");
+
+  const recs = banRecommendations(state.banComp).slice(0, 6);
+  const recCards = recs.map((r, i) => `
+    <button class="banCard" data-hero="${esc(r.name)}" title="See counters for ${esc(r.name)}">
+      <div class="banRank">${i + 1}</div>
+      ${avaHTML(r.name, ROLE[r.role].color)}
+      <div class="banInfo">
+        <div class="banName">${esc(r.name)} ${tierBadge(r.name)}</div>
+        <div class="banWhy">${r.why}</div>
+      </div>
+      <span class="banTag" style="color:${TAG_COLOR[r.tag]};border-color:${TAG_COLOR[r.tag]}">${TAG_LABEL[r.tag]}</span>
+    </button>`).join("");
+
+  const heading = state.banComp.length
+    ? `Recommended bans for your comp (${state.banComp.length}/6 planned)`
+    : "Top meta bans this patch";
+
+  view.innerHTML = `
+    <div class="tray">
+      <div class="trayLabel">Your planned comp — tap to add or speak what your group is running (${state.banComp.length}/6). Leave empty for a pure meta ban list.</div>
+      ${slots}
+      <button class="micBtn" id="mic" title="Speak your planned comp">🎤 Voice</button>
+      ${state.banComp.length ? '<button class="clearBtn" id="banClear" title="Clear your comp">Clear</button>' : ""}
+      <div class="heard" id="heard">${state.lastHeard || ""}</div>
+    </div>
+    <div class="banResults">
+      <div class="banHeading">${heading}</div>
+      ${recCards}
+    </div>
+    <div class="hint" style="margin-bottom:16px">Bans blend two things equally: how oppressive a hero is this patch and how hard it counters the comp you're planning. <span style="color:${TAG_COLOR.both}">Meta + counter</span> picks are the clearest bans. Tap any card to see that hero's own counters. Ban data reflects high-rank consensus and shifts each patch.</div>
+    <div class="toolbar">
+      ${pills}
+      <input class="search" id="bsearch" placeholder="Search hero…" value="${esc(state.banQuery)}">
+    </div>
+    <div class="grid">${chips}</div>`;
+
+  view.querySelectorAll(".pill").forEach((b) =>
+    b.addEventListener("click", () => { state.banRoleFilter = b.dataset.role; render(); }));
+  view.querySelectorAll(".chip").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (state.banComp.length < 6) { state.banComp.push(b.dataset.hero); render(); }
+    }));
+  view.querySelectorAll(".x").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.banComp = state.banComp.filter((n) => n !== b.dataset.remove); render();
+    }));
+  const bclear = view.querySelector("#banClear");
+  if (bclear) bclear.addEventListener("click", () => { state.banComp = []; state.lastHeard = ""; render(); });
+  view.querySelector("#mic").addEventListener("click", toggleMic);
+  view.querySelectorAll(".banCard").forEach((b) =>
+    b.addEventListener("click", () => { state.tab = "solo"; pick(b.dataset.hero); }));
+  const bs = view.querySelector("#bsearch");
+  bs.addEventListener("input", (e) => {
+    state.banQuery = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const s2 = view.querySelector("#bsearch");
+    s2.focus(); s2.setSelectionRange(pos, pos);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
