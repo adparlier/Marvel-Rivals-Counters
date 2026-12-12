@@ -226,6 +226,26 @@
     background: rgba(93,102,133,.22); color: #8b93ad;
     font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   }
+  .pBadge {
+    display: inline-block; margin-left: 6px; padding: 1px 5px; border-radius: 3px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .04em; vertical-align: 2px;
+  }
+  .pBadge.buff { background: rgba(74,222,184,.16); color: #4ADEB8; }
+  .pBadge.nerf { background: rgba(255,84,112,.16); color: #FF5470; }
+  .pBadge.mixed, .pBadge.rework { background: rgba(255,180,84,.16); color: #FFB454; }
+  .pBadge.new { background: rgba(120,140,255,.18); color: #8FA2FF; }
+  .patchLegend { font-size: 11.5px; color: #7d86a3; margin: -4px 0 12px; }
+  .patchLegend .pBadge { margin: 0 4px 0 0; }
+  .patchBox { border: 1px solid #232a49; border-left-width: 4px; border-radius: 8px; background: #0e1326; padding: 11px 14px; margin-bottom: 12px; }
+  .patchBox.buff { border-left-color: #4ADEB8; }
+  .patchBox.nerf { border-left-color: #FF5470; }
+  .patchBox.mixed, .patchBox.rework { border-left-color: #FFB454; }
+  .patchBox.new { border-left-color: #8FA2FF; }
+  .patchBox.none { border-left-color: #2a3152; }
+  .patchHead { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #aab2cc; margin-bottom: 6px; }
+  .patchHead .pBadge { margin-left: 8px; }
+  .patchBox ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #cdd3e6; }
+  .patchBox.none .patchHead { margin-bottom: 0; color: #5d6685; }
   .metaNote {
     font-size: 11.5px; color: #5d6685; margin: 2px 0 14px; line-height: 1.5;
   }
@@ -309,8 +329,8 @@
 <body>
 <div class="shell">
   <div class="brand">Rivals <em>Counter Lab</em></div>
-  <div class="sub">Season 11 · 55 heroes · Nightcrawler is live · Season 11 balance pass in effect</div>
-  <div class="metaNote">Counter order blends matchup strength with current win-rate tier (<b>S</b> strongest → <b>F</b> weakest — Counterwatch shrunk win rates, all ranks). <b>Heads up:</b> the tier and ban-rate data was pulled Nov 13 but covers Oct 10 – Nov 12, i.e. Season 10.5 — it does not yet reflect the Season 11 patch, and Nightcrawler has no rating yet (shown as C). Team-Up text and hero changes are updated for Season 11. Counter lists are matchup-informed and kit-based; Counterwatch only publishes each hero's top-5 hardest matchups, so lists are spot-checked against that rather than rebuilt from scratch.</div>
+  <div class="sub">Season 11.5 · 56 heroes · Dracula is live · Season 11.5 balance pass in effect</div>
+  <div class="metaNote">Counter order blends matchup strength with current win-rate tier (<b>S</b> strongest → <b>F</b> weakest — Counterwatch shrunk win rates, all ranks). <b>Heads up:</b> the tier and ban-rate data was pulled Dec 11 and covers Nov 14 – Dec 11, i.e. Season 11 — it does not yet reflect the Season 11.5 patch, and Dracula has no rating yet (shown as C). Team-Up text and hero changes are updated for Season 11.5. Counter lists are matchup-informed and kit-based; Counterwatch only publishes each hero's top-5 hardest matchups, so lists are spot-checked against that rather than rebuilt from scratch.</div>
   <div class="mainTabs">
     <button class="mainTab on" id="tabSolo">Character Counters</button>
     <button class="mainTab" id="tabBans">Ban Helper</button>
@@ -327,6 +347,7 @@ const HEROES = [
   { name: "Captain America", role: "V" },
   { name: "Devil Dinosaur", role: "V" },
   { name: "Doctor Strange", role: "V" },
+  { name: "Dracula", role: "V" },
   { name: "Emma Frost", role: "V" },
   { name: "Groot", role: "V" },
   { name: "Hulk", role: "V" },
@@ -414,11 +435,11 @@ const TEAMUPS = {
   ],
   "Invisible Woman": [
     { name: "United Siblings", partner: "Human Torch",
-      effect: "Flame Shield on a targeted ally blocks damage, heals over time, boosts teammate projectiles shot through it and Slows enemies passing through. Enhanced: larger radius and much higher shield value",
+      effect: "Flame Shield on a targeted ally blocks damage, heals over time, boosts teammate projectiles shot through it and Slows enemies passing through. Enhanced: larger radius and much higher shield value (11.5: Flame Shield 300 → 225, enhanced 400 → 300, damage boost 20% → 12%)",
       note: "Poking into the shield now feeds her team. Go around or through — Iron Fist's tracking punches and committed dives ignore the shield wall entirely.",
       boost: ["Iron Fist", "Psylocke"] },
     { name: "First Family", partner: "Mister Fantastic",
-      effect: "She and nearby allies turn Invisible with healing and a Speed Boost; it ends on damage or timer and re-enters after disengaging. Enhanced: stronger healing and speed, longer Invisible state",
+      effect: "She and nearby allies turn Invisible with healing and a Speed Boost; it ends on damage or timer and re-enters after disengaging (11.5: stealth return 1s → 0.6s). Enhanced: stronger healing and speed, longer Invisible state",
       note: "A group escape tool, not extra durability. Area damage pops the invisibility, and she's still the squishiest link — dive her the moment it breaks.",
       boost: [] },
   ],
@@ -455,7 +476,7 @@ const TEAMUPS = {
   ],
   "Captain America": [
     { name: "Voltaic Union", partner: "Thor",
-      effect: "Sentinel Strike becomes a piercing Lightning Shield: after two hits he launches it four times. Enhanced: each hit triggers an extra area burst. Duration 7s → 10s in S10 (and base health 300 → 350)",
+      effect: "Sentinel Strike becomes a piercing Lightning Shield: after two hits he launches it four times. Enhanced: each hit triggers an extra area burst. Duration 7s → 10s in S10 (and base health 300 → 350); 11.5: throw damage 45 → 50 and the shield now homes",
       note: "A ten-second window of reliable poke, but he still has to close the gap. CC to interrupt the window is worth more now — Mantis sleep and Luna freeze catch him on the approach.",
       boost: ["Mantis", "Luna Snow"] },
     { name: "Stars Aligned", partner: "Winter Soldier",
@@ -475,13 +496,27 @@ const TEAMUPS = {
   ],
   "Doctor Strange": [
     { name: "Gamma Maelstrom", partner: "Hulk",
-      effect: "Maelstrom of Madness charges much faster and loses its Anti-Heal curse. Enhanced: releasing it retains some energy and stored Gamma energy doesn't decay. S10: the spell field no longer loses damage falloff; S11: the minimum energy retained on release is reduced",
+      effect: "Maelstrom of Madness charges much faster and loses its Anti-Heal curse. Enhanced: releasing it retains some energy and stored Gamma energy doesn't decay. S10: the spell field no longer loses damage falloff; S11: the minimum energy retained on release is reduced; 11.5: Maelstrom of Madness conversion cut 1.3 → 1.2 per Dark Magic",
       note: "Less time to react before the ult drops, and no anti-heal to blunt your sustain. Mantis sleep and Luna freeze are your real answers.",
       boost: ["Mantis", "Luna Snow"] },
     { name: "Psionic Vortex", partner: "Invisible Woman",
-      effect: "Maelstrom becomes Psionic Vortex, launching enemies toward him; Shield of the Seraphim gains more shield. Enhanced: damage dealt by the vortex gives him proportional Bonus Health (S11: the bonus shield is reduced, the vortex no longer gives allies Bonus Health, and the conversion into his Bonus Health is increased)",
+      effect: "Maelstrom becomes Psionic Vortex, launching enemies toward him; Shield of the Seraphim gains more shield. Enhanced: damage dealt by the vortex gives him proportional Bonus Health (S11: the bonus shield is reduced, the vortex no longer gives allies Bonus Health, and the conversion into his Bonus Health is increased; 11.5: the same 1.3 → 1.2 Maelstrom conversion cut applies)",
       note: "The health bump only matters once the vortex is live — burst or displace him before the cast. Wolverine and The Punisher punish him the instant the shield drops.",
       boost: [] },
+    { name: "Vampiric Verses", partner: "Dracula",
+      effect: "New in 11.5. Shared with Dracula: his Vampiric Verses (C) fires five piercing blood swords that apply Corrosion. With Doctor Strange on the team, Dracula can recast it to recall the swords for a second hit that also applies Corrosion",
+      note: "The payoff belongs to Dracula, but it gives Strange's team a second damage lane. Peni Parker's mines and Blade's burst punish Dracula while he commits to the cast.",
+      boost: ["Blade", "Peni Parker"] },
+  ],
+  "Dracula": [
+    { name: "Vampiric Verses", partner: "Doctor Strange",
+      effect: "Active (C): launches five piercing blood swords that damage and apply Corrosion; they stop and spin at max range or on terrain. Enhanced with Doctor Strange: recasting recalls the swords, damaging and corroding everything in their path a second time",
+      note: "The swords are a telegraphed line, and the recall is the second hit — step out of the path rather than through it. Peni Parker's mines and Blade's burst punish him while he commits to the cast.",
+      boost: ["Blade", "Peni Parker"] },
+    { name: "Feast of Fangs", partner: "Wolverine",
+      effect: "Passive: below half Health he generates Blood for a short time. Enhanced with Wolverine: his Blood Crystal cap rises to 6 and he generates more Blood below half Health",
+      note: "He gets stronger as he gets hurt, so chip damage that doesn't finish him feeds the Blood loop. Commit to a burst kill rather than trading evenly — Blade and Hela delete him once the crystals are spent.",
+      boost: ["Blade", "Hela"] },
   ],
   "Emma Frost": [
     { name: "Iced Out Diamond", partner: "Luna Snow",
@@ -499,7 +534,7 @@ const TEAMUPS = {
       note: "Wall plus heal zone makes holding the chokepoint sticky. Go around instead of punching through — Venom diving what's behind it is even better than usual.",
       boost: ["Venom"] },
     { name: "Bubble Buddies", partner: "Jeff the Land Shark",
-      effect: "Retreat inside a Bubble Shield to become Invincible with self-targeted Continuous Healing",
+      effect: "Retreat inside a Bubble Shield to become Invincible with self-targeted Continuous Healing (11.5: barrier 400 → 350)",
       note: "Invincible while bubbled, so there's nothing to shoot — wait it out. Luna's freeze and Mantis's sleep land the instant he pops back out.",
       boost: ["Luna Snow", "Mantis"] },
   ],
@@ -519,7 +554,7 @@ const TEAMUPS = {
       note: "The shield only covers what's in front of her — it does nothing about the sky. Iron Man flies clean over the web network, shield or no shield.",
       boost: ["Iron Man"] },
     { name: "Rocket Network", partner: "Rocket Raccoon",
-      effect: "Deploys an Armored Spider-Nest that periodically drops Spider-Drones and Armor Packs (Bonus Health). Enhanced: the nest regenerates its own Health and Rocket's B.R.B. spawns Cyber-Webs, Spider-Drones and Arachno-Mines",
+      effect: "Deploys an Armored Spider-Nest (11.5: health 250 → 200) that periodically drops Spider-Drones and Armor Packs (Bonus Health). Enhanced: the nest regenerates its own Health and Rocket's B.R.B. spawns Cyber-Webs, Spider-Drones and Arachno-Mines",
       note: "A denser, self-repairing nest is more mines to trigger, not a smarter one. Squirrel Girl's bouncing AoE clears the field from safety, and there's simply more for it to detonate.",
       boost: ["Squirrel Girl"] },
   ],
@@ -613,7 +648,7 @@ const TEAMUPS = {
       note: "Longer turret uptime means he's parked in the open longer, not harder to reach. Spider-Man and Black Panther still close and delete the immobile turret.",
       boost: ["Spider-Man", "Black Panther"] },
     { name: "Bestial Hunt", partner: "Daredevil",
-      effect: "Fires piercing bullets carrying a Damage Boost. Enhanced: the bullets break summoned walls and shields faster",
+      effect: "Fires piercing bullets carrying a Damage Boost (11.5: piercing round 20 → 21). Enhanced: the bullets break summoned walls and shields faster",
       note: "Chipping through shields is new — dodging a dive isn't. He still has to stand still and aim, so the turret-punish plan barely changes.",
       boost: [] },
   ],
@@ -636,14 +671,18 @@ const TEAMUPS = {
       effect: "Kinetic Enhancement: higher Movement Speed and a Jump Boost, and attacks tag enemies with Kinetic Particles that detonate for bonus damage. Enhanced: Continuous Healing for the whole duration (S10: Regenerative Healing Factor gives a fixed 300 Bonus Health)",
       note: "The healing only runs while the ability is active — interrupt the leap that starts it. Emma Frost's CC and The Thing's suppression stop him before the window opens.",
       boost: ["Emma Frost", "The Thing"] },
+    { name: "Feast of Fangs", partner: "Dracula",
+      effect: "New in 11.5. Shared with Dracula: below half Health he generates Blood for a short time. With Wolverine on the team, Dracula's Blood Crystal cap rises to 6 and he generates more Blood below half Health",
+      note: "It makes a damaged Dracula harder to finish, not Wolverine himself. Commit to a burst kill — Blade and Hela delete him once the crystals are spent.",
+      boost: ["Blade", "Hela"] },
   ],
   "Cyclops": [
     { name: "Slim & Red", partner: "Phoenix",
-      effect: "Ricochet Force ignites enemies with the Phoenix Force (burn over time); hitting an ignited target with Optic Blast or Concussive Beam bursts part of the remaining burn. Enhanced: Spark detonations reduce Ricochet Force's cooldown",
+      effect: "Ricochet Force ignites enemies with the Phoenix Force (burn over time; 11.5: burn 14/s → 10/s); hitting an ignited target with Optic Blast or Concussive Beam bursts part of the remaining burn. Enhanced: Spark detonations reduce Ricochet Force's cooldown",
       note: "Bigger numbers at range don't fix his lack of an escape. Spider-Man and Black Panther still close on him just as fast (Ruby Rage ult cost 3700 → 3400 in 10.5).",
       boost: ["Spider-Man", "Black Panther"] },
     { name: "Kinetic Kin", partner: "Gambit",
-      effect: "Releases stored kinetic energy into an enhanced state with much higher movement speed and jump height (10.5: duration 6s → 8s). Enhanced: Optic Blast and Concussive Beam fire faster",
+      effect: "Releases stored kinetic energy into an enhanced state with much higher movement speed and jump height (10.5: duration 6s → 8s). Enhanced: Optic Blast and Concussive Beam fire faster (11.5: +12% Optic Blast and +8% Concussive Beam attack speed)",
       note: "A longer mobility window lets him kite a dive, so close the gap before he activates it. Spider-Man and Black Panther still get there first.",
       boost: ["Spider-Man", "Black Panther"] },
   ],
@@ -653,13 +692,13 @@ const TEAMUPS = {
       note: "The deflect only stops projectiles, not hitscan. The Punisher's rifle and Hela's beam land clean through it.",
       boost: ["The Punisher", "Hela"] },
     { name: "Devilish Affair", partner: "Black Widow",
-      effect: "Devil's Chain swings in a criss-cross pattern, damaging enemies in front and Slowing them",
+      effect: "Devil's Chain swings in a criss-cross pattern, damaging enemies in front and Slowing them (11.5: Slow 40% → 25%)",
       note: "Slowing chain at melee range — kill him at range or CC him before he commits. Emma Frost's CC catches him as soon as he starts the aggression.",
       boost: ["Emma Frost"] },
   ],
   "Deadpool": [
     { name: "Gumbo Chimichangas", partner: "Gambit",
-      effect: "A forward leap that scatters a ring of kinetically charged chimichangas on landing. Enhanced: the blast Stuns enemies in the radius",
+      effect: "A forward leap that scatters a ring of kinetically charged chimichangas on landing. Enhanced: the blast Stuns enemies in the radius (11.5: the dash is slightly faster)",
       note: "A stun on landing raises the stakes for anyone caught in range. Stopping him before he lands is cleanest — The Thing's suppression denies the dive outright.",
       boost: ["The Thing"] },
     { name: "Hel-Yeah, Honey", partner: "Hela",
@@ -717,7 +756,7 @@ const TEAMUPS = {
       note: "A launch adds control, not range. Hela and Storm still chip the inflated form down from outside his reach.",
       boost: [] },
     { name: "Clobberin' Research Dept.", partner: "The Thing",
-      effect: "Toggle brawler stance on and off: Stretch Punch becomes a faster-charging Brawling Punch (0.75s to full, 65 uncharged, no Launch at full charge after S10) and hits grant Bonus Health. Enhanced: Distended Grip becomes a charged Distended Hammer that Launches at full charge",
+      effect: "Toggle brawler stance on and off: Stretch Punch becomes a faster-charging Brawling Punch (0.75s to full, 65 uncharged, no Launch at full charge after S10) and hits grant Bonus Health (11.5: max-charge damage 100 → 90, Bonus Health 75 → 50, range 20m → 15m). Enhanced: Distended Grip becomes a charged Distended Hammer that Launches at full charge",
       note: "The toggle lets him switch stance when pressured, but the charge-up is committed. Hela's poke pops his elastic health bar before he closes the distance.",
       boost: ["Hela"] },
   ],
@@ -743,7 +782,7 @@ const TEAMUPS = {
   ],
   "Phoenix": [
     { name: "Circle of Life", partner: "Hela",
-      effect: "Psionic Detonation becomes Phoenix Netherfire: a Telekinetic Mark, a small stunning blast, then two larger blasts with Healing Reduction, every blast inflicting Sparks. Enhanced: multiple Spark stacks per blast (10.5: cooldown 12s → 10s)",
+      effect: "Psionic Detonation becomes Phoenix Netherfire: a Telekinetic Mark, a small stunning blast, then two larger blasts, every blast inflicting Sparks. Enhanced: multiple Spark stacks per blast (10.5: cooldown 12s → 10s; 11.5: Healing Reduction removed from Circle of Life, first-stage damage 15 → 20, Netherfire cooldown 10s → 8s)",
       note: "A bigger burst combo is still a telegraphed one. Emma Frost's CC punishing her predictable windows matters just as much when the payoff for landing it is larger.",
       boost: ["Emma Frost"] },
     { name: "Telekinetic Beatdown", partner: "Rogue",
@@ -827,7 +866,7 @@ const TEAMUPS = {
       note: "The full combo pays off best when it isn't interrupted. Spider-Man getting on him before a card charges shuts the whole thing down.",
       boost: ["Spider-Man"] },
     { name: "Sparkling Staff", partner: "Jubilee",
-      effect: "Twirls a firework-enhanced bo staff: sparks heal nearby allies, the staff damages close-range enemies and the spin blocks most projectiles. Enhanced: Bayou Bash and Big Easy Impact each gain a Continuous Healing aura (10.5: 1.5s → 2s)",
+      effect: "Twirls a firework-enhanced bo staff: sparks heal nearby allies, the staff damages close-range enemies and the spin blocks most projectiles (11.5: deflecting with it restores a card). Enhanced: Bayou Bash and Big Easy Impact each gain a Continuous Healing aura (10.5: 1.5s → 2s)",
       note: "More sustain in melee range doesn't fix the setup he needs at mid-range first. Mantis sleeping him cancels the plays before the aura turns on.",
       boost: ["Mantis"] },
   ],
@@ -877,7 +916,7 @@ const TEAMUPS = {
       note: "The combo ends with him landed in the middle of your team at 275 health. Wait out the recall, then burst him — Peni Parker's mines and Emma Frost's CC punish the landing, and The Thing's Yancy Street Charge or Namor's ult cut off the teleport out.",
       boost: ["Peni Parker", "Emma Frost", "The Thing"] },
     { name: "Demon Disciple", partner: "Magik",
-      effect: "Passive: every warp leaves a spell field that damages enemies and heals allies. Enhanced with Magik: each warp also grants him Bonus Health",
+      effect: "Passive: every warp leaves a spell field that damages enemies and heals allies. Enhanced with Magik: each warp also grants him Bonus Health (11.5: the notes list a Hope & Soul self-heal nerf on the Magik Team-Up, 40 → 30)",
       note: "More warps mean more fields and more Bonus Health, so the answer is to stop him teleporting. Winter Soldier's hook, Namor's spears and Peni Parker's mines all punish a warp-heavy dive.",
       boost: ["Winter Soldier", "Namor", "Peni Parker"] },
   ],
@@ -937,8 +976,8 @@ const TEAMUPS = {
       note: "The whole combo ends with him in melee range after the warp. Stay out of the field, then Iron Fist's tracking punches and Wolverine's shred catch him the moment he lands.",
       boost: ["Iron Fist", "Wolverine"] },
     { name: "New Moon's Shadow", partner: "Moon Knight",
-      effect: "Abyssal Veil becomes a physical Lunar Barrier with its own Health that blocks projectiles and detonates on break, damaging enemies and applying damage and healing reduction; passing through it damages and briefly blinds. Enhanced: bullet bounce detection range 3m → 6m",
-      note: "It's a wall against projectiles only — melee walks straight through (and eats the blind). Wolverine and Iron Fist close the same way they always did.",
+      effect: "Abyssal Veil becomes a physical Lunar Barrier with its own Health that blocks projectiles and detonates on break, damaging enemies (11.5: the damage and healing reduction was removed); passing through it damages (11.5: Abyssal Veil no longer blinds). Enhanced: bullet bounce detection range 3m → 6m",
+      note: "It's a wall against projectiles only — melee walks straight through. Wolverine and Iron Fist close the same way they always did.",
       boost: ["Wolverine", "Iron Fist"] },
   ],
   "Gorr the God Butcher": [
@@ -1020,6 +1059,26 @@ const COUNTERS = {
       ["Cloak & Dagger", "Blind denies his portal plays and Eye of Agamotto setups"],
       ["Mantis", "Sleep interrupts his ult before souls separate"],
       ["Luna Snow", "Freeze stops his flight engage and ult follow-up"],
+    ],
+  },
+  "Dracula": {
+    // Season 11.5 launch hero — no Counterwatch matchup data yet. Kit-based on a 600-health, close-range Vanguard
+    // with lifesteal (Alchemical Cleave / Crimson Surge pull / bat-swarm Phantom Cloud). Rivalsbase reports Blade
+    // was buffed in 11.5 with Dracula in mind.
+    V: [
+      ["Peni Parker", "Mines and webs punish every committed pull-in, and a 600-health brawler can't push through her web network"],
+      ["Emma Frost", "Diamond form out-trades the lifesteal and CC interrupts Crimson Surge and Phantom Cloud"],
+      ["The Thing", "A bruiser that holds ground against his melee pressure while Yancy Street Charge cuts off the bat-swarm escape"],
+    ],
+    D: [
+      ["Blade", "Rivalsbase reports his 11.5 buff (shotgun falloff, Bloodline stacks) was aimed at answering Dracula"],
+      ["Hela", "Soul Drainer and headshot poke hit a short-range Vanguard from outside his reach"],
+      ["Star-Lord", "Sustained ranged damage kites a melee Vanguard — the bat swarm only covers a few seconds"],
+    ],
+    S: [
+      ["Cloak & Dagger", "Buffed in 11.5; Lightforce Dagger pokes him at range and blind disrupts his melee tracking"],
+      ["Mantis", "Sleep stops Phantom Cloud and Scarlet Sacrament before they spend the Blood Crystals"],
+      ["Luna Snow", "Freeze catches him mid-pull and denies the Blood Shield window"],
     ],
   },
   "Emma Frost": {
@@ -1912,23 +1971,67 @@ const state = { tab: "solo", roleFilter: "ALL", selected: null, page: 0, query: 
 
 const heroRole = (name) => { const h = HEROES.find((x) => x.name === name); return h ? h.role : "D"; };
 
-// ─── Meta tier (Counterwatch shrunk win rate, all ranks, Season 11 launch — updated Nov 13 2026) ───
+// ─── Meta tier (Counterwatch shrunk win rate, all ranks, Season 11.5 launch — updated Dec 11 2026) ───
 // Used ONLY as a tie-breaker between heroes that already counter the enemy, and to
 // flag picks that are weak in the current meta. Matchup data still decides who counters whom.
 const TIER = {
-  // Season 11 launch — Counterwatch shrunk win rate, all ranks. NOTE: the page's data window is Oct 10 – Nov 12
-  // (Season 10.5), i.e. BEFORE the Season 11 patch, so it does not reflect the Nov 13 balance changes.
-  // Deadpool is one flex hero here; Counterwatch splits his kits (Strategist D, Duelist D, Vanguard D).
-  "Peni Parker":"S","Ultron":"S","Gorr the God Butcher":"S","Storm":"S","Mister Fantastic":"S","Rocket Raccoon":"S","Mantis":"S","Magik":"S","Hulk":"S",
-  "Devil Dinosaur":"A","Thor":"A","Adam Warlock":"A","Captain America":"A","Daredevil":"A",
-  "Loki":"B","Angela":"B","Rogue":"B","Hela":"B","Iron Man":"B","Doctor Strange":"B","Scarlet Witch":"B","Human Torch":"B","Psylocke":"B","Blade":"B","Black Panther":"B","Iron Fist":"B","Groot":"B","Jubilee":"B","Venom":"B","Spider-Man":"B",
-  "The Hood":"C","Wolverine":"C","Invisible Woman":"C","White Fox":"C","Phoenix":"C","Emma Frost":"C","Hawkeye":"C","Star-Lord":"C","Winter Soldier":"C","Black Cat":"C",
-  "Deadpool":"D","Gambit":"D","Magneto":"D","Luna Snow":"D","Elsa Bloodstone":"D","Jeff the Land Shark":"D","The Thing":"D","Namor":"D",
-  "Moon Knight":"F","Cyclops":"F","Cloak & Dagger":"F","Black Widow":"F","Squirrel Girl":"F","The Punisher":"F",
-  // Nightcrawler launched Nov 13 and has no Counterwatch rating yet. One launch-day report had ~44% over
-  // ~7,400 games, read as a learning curve — held at C (neutral) until real data exists.
-  "Nightcrawler":"C",
+  // Season 11.5 — Counterwatch shrunk win rate, all ranks, pulled Dec 11 2026. The data window is Nov 14 – Dec 11,
+  // i.e. all of Season 11 but BEFORE the 11.5 patch, so it does not reflect the Dec 11 balance changes.
+  // Deadpool is one flex hero here; Counterwatch splits his kits (Strategist C 49.4%, Duelist D 47.1%, Vanguard F 46.8%).
+  "Peni Parker":"S","Ultron":"S","Gorr the God Butcher":"S","Storm":"S","Magik":"S","Mantis":"S","Mister Fantastic":"S","Rocket Raccoon":"S","Hulk":"S","Angela":"S",
+  "Thor":"A","Captain America":"A","Adam Warlock":"A","Rogue":"A","Scarlet Witch":"A","Daredevil":"A","Iron Man":"A",
+  "Hela":"B","Devil Dinosaur":"B","Blade":"B","Doctor Strange":"B","Iron Fist":"B","Black Panther":"B","Venom":"B","Jubilee":"B","Star-Lord":"B","Human Torch":"B","The Hood":"B","Groot":"B","Spider-Man":"B","Psylocke":"B",
+  "Loki":"C","Nightcrawler":"C","White Fox":"C","Emma Frost":"C","Hawkeye":"C","Invisible Woman":"C","Black Cat":"C","Winter Soldier":"C",
+  "Deadpool":"D","Gambit":"D","Moon Knight":"D","Magneto":"D","Namor":"D","Jeff the Land Shark":"D","Luna Snow":"D","The Thing":"D","Wolverine":"D","Cloak & Dagger":"D","Phoenix":"D","Black Widow":"D",
+  "Elsa Bloodstone":"F","Cyclops":"F","Squirrel Girl":"F","The Punisher":"F",
+  // Dracula launched Dec 11 and has no Counterwatch rating yet — held at C (neutral) until real data exists.
+  "Dracula":"C",
 };
+
+// ─── Season 11.5 balance changes (patch 20261211, Dec 11 2026) ───
+// Sources: Timesaver and GameRant patch-note write-ups; numbers are as those pages report them.
+const PATCH_LABEL = "Season 11.5 · Dec 11 2026";
+const PATCH_NOTES = {
+  "Peni Parker": { kind: "nerf", changes: ["Cyber-Webs no longer heal or speed up allies", "Bionic Spider-Nest health 350 → 300", "Rocket Raccoon Team-Up nest health 250 → 200"] },
+  "Devil Dinosaur": { kind: "nerf", changes: ["Impact Beam no longer slows", "Frenzied Feast: first four strikes 8% → 6% max health"] },
+  "Doctor Strange": { kind: "nerf", changes: ["Maelstrom of Madness conversion 1.3 → 1.2 per Dark Magic (130 → 120)", "Same cut on the Hulk (Gamma Maelstrom) and Invisible Woman (Psionic Vortex) Team-Ups"] },
+  "Groot": { kind: "mixed", changes: ["Base health 850 → 825", "Strangling Prison 40/s → 50/s", "Jeff the Land Shark Team-Up barrier 400 → 350"] },
+  "Rogue": { kind: "nerf", changes: ["Ability Absorption debuffs removed", "First Fatal Attraction strike no longer launches"] },
+  "The Hood": { kind: "nerf", changes: ["Abyssal Veil no longer blinds", "Moon Knight Team-Up: Lunar Barrier explosion loses its damage and healing reduction"] },
+  "Captain America": { kind: "mixed", changes: ["Sentinel Strike throw damage 45 → 50", "Shield recovery delay 4s → 2s", "Super-Soldier Slam no longer launches", "Living Legend Shield 350 → 300 (reported by GameRant only)", "Thor Team-Up: Lightning Shield throw 45 → 50 and it now homes"] },
+  "Hela": { kind: "nerf", changes: ["Nightsword Thorn max falloff now reached at 30m (damage at 30m 66 → 60)", "Soul Drainer cooldown 10s → 12s"] },
+  "Psylocke": { kind: "nerf", changes: ["Psionic Crossbow damage 12 → 11", "Psi-Blade Dash damage 50 → 40"] },
+  "Daredevil": { kind: "nerf", changes: ["Devil's Throw loses its slow; damage 30 → 25", "Black Widow Team-Up slow 40% → 25%"] },
+  "Mister Fantastic": { kind: "nerf", changes: ["The Thing Team-Up: Clobberin' max-charge damage 100 → 90", "Bonus health 75 → 50, range 20m → 15m"] },
+  "Winter Soldier": { kind: "nerf", changes: ["Ceaseless Charge bonus health cap 150 → 100"] },
+  "Phoenix": { kind: "mixed", changes: ["Hela Team-Up: Circle of Life loses its Healing Reduction", "First-stage damage 15 → 20", "Netherfire cooldown 10s → 8s"] },
+  "Elsa Bloodstone": { kind: "rework", changes: ["Smoky Snare is now visible on cast but can't be destroyed before it triggers"] },
+  "Gorr the God Butcher": { kind: "mixed", changes: ["Living Abyss startup 12 → 4 frames", "Living Abyss cooldown 12s → 15s"] },
+  "Blade": { kind: "mixed", changes: ["Hunter's Shotgun falloff reshaped (now 60% at 20m, was 50% at 30m)", "Bloodline Awakening stacks per slash 1 → 2"] },
+  "Cyclops": { kind: "mixed", changes: ["Gambit Team-Up: +12% Optic Blast and +8% Concussive Beam attack speed", "Phoenix Team-Up burn 14/s → 10/s"] },
+  "Star-Lord": { kind: "mixed", changes: ["Element Guns spread tightened (0.24m → 0.2m at 10m)", "Blaster Barrage gives 40% damage reduction while casting, but cooldown 8s → 12s"] },
+  "Black Cat": { kind: "buff", changes: ["Mento-Fish and Chernobog's Crystal Fortune cost 300 → 200", "Mento-Fish slow replaced by 20/s area damage", "Faltine Flame Orb deals 15/s to locked-on enemies, who stay revealed 3s"] },
+  "The Punisher": { kind: "buff", changes: ["Adjudication damage 19 → 20", "No longer slowed while not firing during Final Judgement", "Daredevil Team-Up piercing round 20 → 21"] },
+  "Deadpool": { kind: "mixed", changes: ["All roles: upgrade XP requirement cut to 80%, less screen obstruction, faster Gambit Team-Up dash", "Vanguard: Bunny Bounce cooldown 6s → 3s (buff)", "Duelist: Bunny Hop bonus health removed; Healing Factor 50/s → 60/s and 4s → 5s", "Strategist: no other changes"] },
+  "Gambit": { kind: "nerf", changes: ["Ragin' Royal Flush ally ult-charge boost 20% → 10%", "Ult healing 55/s → 60/s", "Jubilee Team-Up: deflecting with Sparkling Staff restores a card"] },
+  "Invisible Woman": { kind: "nerf", changes: ["Guardian Shield 200 → 150, regen 34/s → 30/s, post-break cooldown 6s → 5s", "Human Torch Team-Up: Flame Shield 300 → 225 (enhanced 400 → 300), damage boost 20% → 12%", "Mister Fantastic Team-Up: stealth return 1s → 0.6s"] },
+  "Mantis": { kind: "nerf", changes: ["Life Energy Blast falloff now starts at 20m, reaching 85% at 40m"] },
+  "Nightcrawler": { kind: "nerf", changes: ["Magik Team-Up: Hope & Soul self-heal 40 → 30"] },
+  "Cloak & Dagger": { kind: "buff", changes: ["Lightforce Dagger damage 18 → 20, projectile speed 60 → 80 m/s", "Eternal Bond ult damage 30/s → 45/s"] },
+  "White Fox": { kind: "buff", changes: ["Fox Form Awakening cooldown 15s → 12s", "Yeowoo Guseul range 35m → 40m, bounce speed 80 → 100 m/s", "Claw Strike range 4m → 5m"] },
+  "Dracula": { kind: "new", changes: ["New Vanguard, released with Season 11.5", "Team-Ups: Vampiric Verses (Doctor Strange) and Feast of Fangs (Wolverine)"] },
+};
+const PATCH_KIND = { buff: "▲ Buffed", nerf: "▼ Nerfed", mixed: "◆ Mixed", rework: "◆ Reworked", new: "★ New" };
+function patchBadge(name) {
+  const n = PATCH_NOTES[name];
+  return n ? `<span class="pBadge ${n.kind}" title="${PATCH_KIND[n.kind].slice(2)} in ${PATCH_LABEL}">${PATCH_KIND[n.kind].slice(0, 1)}</span>` : "";
+}
+function patchBoxHTML(name) {
+  const n = PATCH_NOTES[name];
+  if (!n) return `<div class="patchBox none"><div class="patchHead">${PATCH_LABEL} — no direct changes</div></div>`;
+  return `<div class="patchBox ${n.kind}"><div class="patchHead">${PATCH_LABEL}<span class="pBadge ${n.kind}">${PATCH_KIND[n.kind]}</span></div><ul>${n.changes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
+}
+
 // "Hulk" maps to Counterwatch's "Bruce Banner" A-tier entry. Deadpool listed once (C) as the app
 // treats him as one flex hero, though Counterwatch now splits his three role-kits separately.
 const TIER_RANK = { S:0, A:1, B:2, C:3, D:4, F:5 };
@@ -1936,18 +2039,17 @@ const TIER_COLOR = { S:"#FF5470", A:"#FFB454", B:"#4ADEB8", C:"#7d86a3", D:"#7d8
 const tierOf = (name) => TIER[name] || "C";
 const isWeakMeta = (name) => TIER_RANK[tierOf(name)] >= TIER_RANK["D"]; // D or F
 
-// ─── Ban priority (Season 11 launch, Counterwatch ban rates, Nov 2026). This is "how oppressive / frustrating to face" — a
+// ─── Ban priority (Season 11.5 launch, Counterwatch ban rates, Dec 2026). This is "how oppressive / frustrating to face" — a
 // separate axis from raw tier. High = the hero swings games or is miserable to play against.
 // Scale 0–10. Used alongside how hard a hero counters YOUR planned comp.
 const BAN_PRIORITY = {
-  // Season 11 launch — Counterwatch ban rates (Competitive, all ranks, last 8 weeks, pulled Nov 13 2026; this is
-  // mostly Season 10.5 data). Scale: ≥50% = 10, 30% = 9, 25% = 8, 20–22% = 7, 16–18% = 6, 12% = 5, 10% = 4,
-  // 5–8% = 3. Heroes under ~5% fall back to the default of 2.
-  "Devil Dinosaur": 10, "Peni Parker": 9, "Spider-Man": 8, "Gorr the God Butcher": 8,
-  "Gambit": 7, "Elsa Bloodstone": 7, "Phoenix": 7,
-  "Black Panther": 6, "Emma Frost": 6, "Scarlet Witch": 6, "Winter Soldier": 6,
-  "Hela": 5, "Namor": 5, "Psylocke": 5, "Cloak & Dagger": 4,
-  "The Thing": 3, "Groot": 3, "The Hood": 3, "Magneto": 3, "The Punisher": 3,
+  // Season 11.5 launch — Counterwatch ban rates (Competitive, all ranks, last 8 weeks, pulled Dec 11 2026; ~70k matches,
+  // all pre-11.5 so Dracula isn't in it). Scale: ≥50% = 10, 38–39% = 9, 28% = 8, 22% = 7, 16–19% = 6, 14% = 5,
+  // 9–11% = 4, 5–6% = 3. Heroes under ~5% fall back to the default of 2.
+  "Devil Dinosaur": 10, "Peni Parker": 9, "Phoenix": 9, "Spider-Man": 8, "Gambit": 7,
+  "Emma Frost": 6, "Winter Soldier": 6, "Elsa Bloodstone": 6, "Gorr the God Butcher": 6,
+  "Black Panther": 5, "Hela": 5, "Namor": 4, "Psylocke": 4, "Scarlet Witch": 4,
+  "Cloak & Dagger": 3, "Daredevil": 3, "Groot": 3,
 };
 const banPriorityOf = (name) => BAN_PRIORITY[name] || 2;
 
@@ -2033,7 +2135,7 @@ function renderGrid() {
     <button class="chip" style="border-left-color:${ROLE[h.role].color}" data-hero="${esc(h.name)}">
       ${avaHTML(h.name, ROLE[h.role].color)}
       <div>
-        <div class="chipName">${esc(h.name)}${h.flex ? '<span class="flexBadge">FLEX</span>' : ""}</div>
+        <div class="chipName">${esc(h.name)}${h.flex ? '<span class="flexBadge">FLEX</span>' : ""}${patchBadge(h.name)}</div>
         <div class="chipRole" style="color:${ROLE[h.role].color}">${ROLE[h.role].label}</div>
       </div>
     </button>`).join("");
@@ -2045,6 +2147,7 @@ function renderGrid() {
       <button class="micBtn ${listening ? "live" : ""}" id="mic" title="Say a hero's name to open their counters">${listening ? "⏹ Listening…" : "🎤 Voice"}</button>
       <div class="heard" id="heard">${state.lastHeard || ""}</div>
     </div>
+    <div class="patchLegend"><span class="pBadge buff">▲</span>buffed <span class="pBadge nerf" style="margin-left:10px">▼</span>nerfed <span class="pBadge mixed" style="margin-left:10px">◆</span>mixed / reworked <span class="pBadge new" style="margin-left:10px">★</span>new — in ${PATCH_LABEL}</div>
     <div class="grid">
       ${chips || `<div class="empty" style="grid-column:1/-1"><h3>No heroes match</h3><p>Try a shorter search or switch the role filter back to All.</p></div>`}
     </div>`;
@@ -2164,6 +2267,7 @@ function renderDetail() {
         <div class="chipRole" style="color:${ROLE[role].color}">${ROLE[role].label} · ${ROLE[role].alt}</div>
       </div>
     </div>
+    ${patchBoxHTML(name)}
     <div class="tuWrap">
       <button class="tuArrow" id="tuPrev" ${state.tuIdx === 0 ? "disabled" : ""}>‹</button>
       <div class="tuViewport"><div class="tuTrack" id="tuTrack" style="transform:translateX(-${state.tuIdx * 100}%)">${tuSlides.join("")}</div></div>
@@ -2264,6 +2368,7 @@ const ALIASES = {
   "Loki": ["loki", "low key", "lokey"],
   "Luna Snow": ["luna snow", "luna"],
   "Mantis": ["mantis", "mantes"],
+  "Dracula": ["dracula", "drac", "count dracula", "vampire lord"],
   "Nightcrawler": ["nightcrawler", "night crawler", "kurt", "kurt wagner", "bamf"],
   "Rocket Raccoon": ["rocket raccoon", "rocket", "raccoon"],
   "Ultron": ["ultron"],
@@ -2376,7 +2481,7 @@ const TAGS = {
   "Cyclops":["poke"], "Daredevil":["dive","brawl"], "Deadpool":["dive","brawl"], "Elsa Bloodstone":["brawl"],
   "Gorr the God Butcher":["dive","brawl"],
   "Hawkeye":["poke"], "Hela":["poke"], "Human Torch":["air","poke"], "Iron Fist":["dive"],
-  "Iron Man":["air","poke"], "Jubilee":["sustain"], "Nightcrawler":["dive","sustain"], "Magik":["dive"], "Mister Fantastic":["brawl"], "Moon Knight":["poke"],
+  "Iron Man":["air","poke"], "Jubilee":["sustain"], "Nightcrawler":["dive","sustain"], "Dracula":["brawl"], "Magik":["dive"], "Mister Fantastic":["brawl"], "Moon Knight":["poke"],
   "Namor":["poke","antidive"], "Phoenix":["poke"], "Psylocke":["dive"], "Scarlet Witch":["brawl"],
   "Spider-Man":["dive"], "Squirrel Girl":["poke"], "Star-Lord":["poke"], "Storm":["air","poke"],
   "The Punisher":["poke"], "Winter Soldier":["poke","brawl"], "Wolverine":["dive"],
