@@ -236,6 +236,11 @@
   .pBadge.new { background: rgba(120,140,255,.18); color: #8FA2FF; }
   .patchLegend { font-size: 11.5px; color: #7d86a3; margin: -4px 0 12px; }
   .patchLegend .pBadge { margin: 0 4px 0 0; }
+  .tierSrc { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 12px; }
+  .tsrc { font-size: 11.5px; color: #8b93ad; background: #0e1326; border: 1px solid #232a49; border-radius: 5px; padding: 2px 7px; }
+  .tsrc b { font-family: 'Rajdhani', sans-serif; font-size: 13px; margin-left: 3px; }
+  .tsrc.primary { border-color: #3a4372; color: #cdd3e6; }
+  .tsplit { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #FFB454; background: rgba(255,180,84,.14); border-radius: 4px; padding: 2px 6px; }
   .patchBox { border: 1px solid #232a49; border-left-width: 4px; border-radius: 8px; background: #0e1326; padding: 11px 14px; margin-bottom: 12px; }
   .patchBox.buff { border-left-color: #4ADEB8; }
   .patchBox.nerf { border-left-color: #FF5470; }
@@ -330,7 +335,7 @@
 <div class="shell">
   <div class="brand">Rivals <em>Counter Lab</em></div>
   <div class="sub">Season 11.5 · 56 heroes · Dracula is live · Season 11.5 balance pass in effect</div>
-  <div class="metaNote">Counter order blends matchup strength with current win-rate tier (<b>S</b> strongest → <b>F</b> weakest — Counterwatch shrunk win rates, all ranks). <b>Heads up:</b> the tier and ban-rate data was pulled Dec 11 and covers Nov 14 – Dec 11, i.e. Season 11 — it does not yet reflect the Season 11.5 patch, and Dracula has no rating yet (shown as C). Team-Up text and hero changes are updated for Season 11.5. Counter lists are matchup-informed and kit-based; Counterwatch only publishes each hero's top-5 hardest matchups, so lists are spot-checked against that rather than rebuilt from scratch.</div>
+  <div class="metaNote">Counter order blends matchup strength with <b>Counterwatch</b>'s win-rate tier (<b>S</b> strongest → <b>F</b> weakest; shrunk win rate, all ranks, Nov 14 – Dec 13). Each hero page also shows <b>Metabot</b>, <b>RivalsDex</b> and <b>PaxJax</b> for comparison — those are reference only and don't change the order. <b>Heads up:</b> all win-rate lists still mostly predate the Season 11.5 patch (Dec 11), so nerfs and buffs show up in tiers gradually; PaxJax is an editorial read, not data. Dracula is only rated by Counterwatch so far. Counter lists are matchup-informed and kit-based; Counterwatch only publishes each hero's top-5 hardest matchups, so lists are spot-checked against that rather than rebuilt from scratch.</div>
   <div class="mainTabs">
     <button class="mainTab on" id="tabSolo">Character Counters</button>
     <button class="mainTab" id="tabBans">Ban Helper</button>
@@ -1971,22 +1976,106 @@ const state = { tab: "solo", roleFilter: "ALL", selected: null, page: 0, query: 
 
 const heroRole = (name) => { const h = HEROES.find((x) => x.name === name); return h ? h.role : "D"; };
 
-// ─── Meta tier (Counterwatch shrunk win rate, all ranks, Season 11.5 launch — updated Dec 11 2026) ───
+// ─── Meta tier (Counterwatch shrunk win rate, all ranks, Season 11.5 — updated Dec 13 2026) ───
 // Used ONLY as a tie-breaker between heroes that already counter the enemy, and to
 // flag picks that are weak in the current meta. Matchup data still decides who counters whom.
 const TIER = {
-  // Season 11.5 — Counterwatch shrunk win rate, all ranks, pulled Dec 11 2026. The data window is Nov 14 – Dec 11,
-  // i.e. all of Season 11 but BEFORE the 11.5 patch, so it does not reflect the Dec 11 balance changes.
-  // Deadpool is one flex hero here; Counterwatch splits his kits (Strategist C 49.4%, Duelist D 47.1%, Vanguard F 46.8%).
-  "Peni Parker":"S","Ultron":"S","Gorr the God Butcher":"S","Storm":"S","Magik":"S","Mantis":"S","Mister Fantastic":"S","Rocket Raccoon":"S","Hulk":"S","Angela":"S",
-  "Thor":"A","Captain America":"A","Adam Warlock":"A","Rogue":"A","Scarlet Witch":"A","Daredevil":"A","Iron Man":"A",
-  "Hela":"B","Devil Dinosaur":"B","Blade":"B","Doctor Strange":"B","Iron Fist":"B","Black Panther":"B","Venom":"B","Jubilee":"B","Star-Lord":"B","Human Torch":"B","The Hood":"B","Groot":"B","Spider-Man":"B","Psylocke":"B",
-  "Loki":"C","Nightcrawler":"C","White Fox":"C","Emma Frost":"C","Hawkeye":"C","Invisible Woman":"C","Black Cat":"C","Winter Soldier":"C",
-  "Deadpool":"D","Gambit":"D","Moon Knight":"D","Magneto":"D","Namor":"D","Jeff the Land Shark":"D","Luna Snow":"D","The Thing":"D","Wolverine":"D","Cloak & Dagger":"D","Phoenix":"D","Black Widow":"D",
-  "Elsa Bloodstone":"F","Cyclops":"F","Squirrel Girl":"F","The Punisher":"F",
-  // Dracula launched Dec 11 and has no Counterwatch rating yet — held at C (neutral) until real data exists.
-  "Dracula":"C",
+  // Season 11.5 — Counterwatch shrunk win rate (each hero's rate pulled toward 50% when samples are small), all ranks,
+  // rolling window Nov 14 – Dec 13 2026, pulled Dec 13. This drives counter ordering. Cutoffs on its page: S ≥ 53%, F < 47%.
+  // Deadpool is one flex hero here; Counterwatch splits his kits (Strategist C 49.4%, Duelist D 47.2%, Vanguard F 46.7%).
+  // The window still includes ~all of pre-11.5 Season 11, so Dec 11 nerfs/buffs will show up in it gradually.
+  "Peni Parker":"S","Ultron":"S","Storm":"S","Gorr the God Butcher":"S","Magik":"S","Mantis":"S","Rocket Raccoon":"S","Mister Fantastic":"S","Hulk":"S","Angela":"S",
+  "Captain America":"A","Thor":"A","Adam Warlock":"A","Scarlet Witch":"A","Rogue":"A","Dracula":"A","Daredevil":"A","Iron Man":"A",
+  "Hela":"B","Doctor Strange":"B","Iron Fist":"B","Devil Dinosaur":"B","Blade":"B","Black Panther":"B","Jubilee":"B","Human Torch":"B","Venom":"B","Star-Lord":"B","Spider-Man":"B","The Hood":"B","Groot":"B",
+  "Psylocke":"C","Nightcrawler":"C","Loki":"C","White Fox":"C","Invisible Woman":"C","Emma Frost":"C","Hawkeye":"C",
+  "Deadpool":"D","Black Cat":"D","Winter Soldier":"D","Gambit":"D","Moon Knight":"D","Magneto":"D","Jeff the Land Shark":"D","Namor":"D","Luna Snow":"D","Cloak & Dagger":"D","Phoenix":"D","The Thing":"D","Black Widow":"D","Wolverine":"D",
+  "Cyclops":"F","Elsa Bloodstone":"F","The Punisher":"F","Squirrel Girl":"F",
 };
+
+// ─── Other tier lists, shown for reference only (they do NOT affect counter order) ───
+// m = Metabot (Dec 9–10, confidence-adjusted win rate, tiers are percentile bands: top 10% S, 10% A, 15% B, 15% C, 20% D, 30% F,
+//     so its F is "bottom 30%", not "bad")
+// r = RivalsDex (stats Dec 8, official in-game Hero Hot List win rates, pre-11.5; Deadpool shown Duelist/Strategist/Vanguard)
+// p = PaxJax (Dec 11, EDITORIAL read of NetEase's balance changes — no win rates; partial roster, no S+/F tiers)
+// Dracula is only on Counterwatch so far. Mobalytics' page is still labeled Season 7, so it is not used.
+const TIER_SOURCES = {
+  "Adam Warlock": { m:"C", r:"B", p:"B" },
+  "Angela": { m:"C", r:"A", p:"C" },
+  "Black Cat": { m:"A", r:"B", p:"C" },
+  "Black Panther": { m:"F", r:"B" },
+  "Black Widow": { m:"F", r:"C", p:"B" },
+  "Blade": { m:"F", r:"B" },
+  "Captain America": { m:"A", r:"B", p:"C" },
+  "Cloak & Dagger": { m:"F", r:"C", p:"C" },
+  "Cyclops": { m:"F", r:"D" },
+  "Daredevil": { m:"S", r:"A" },
+  "Deadpool": { m:"D", r:"B/C/C", p:"C" },
+  "Devil Dinosaur": { m:"D", r:"B", p:"S" },
+  "Doctor Strange": { m:"D", r:"B", p:"A" },
+  "Elsa Bloodstone": { m:"B", r:"C", p:"B" },
+  "Emma Frost": { m:"F", r:"C", p:"A" },
+  "Gambit": { m:"D", r:"C", p:"A" },
+  "Gorr the God Butcher": { m:"S", r:"S", p:"B" },
+  "Groot": { m:"B", r:"B", p:"A" },
+  "Hawkeye": { m:"F", r:"B" },
+  "Hela": { m:"F", r:"B", p:"A" },
+  "Hulk": { m:"B", r:"S" },
+  "Human Torch": { m:"D", r:"B", p:"C" },
+  "Invisible Woman": { m:"B", r:"B", p:"A" },
+  "Iron Fist": { m:"C", r:"B" },
+  "Iron Man": { m:"B", r:"B" },
+  "Jeff the Land Shark": { m:"B", r:"C" },
+  "Jubilee": { m:"F", r:"B", p:"B" },
+  "Loki": { m:"A", r:"B", p:"B" },
+  "Luna Snow": { m:"F", r:"C", p:"B" },
+  "Magik": { m:"A", r:"S" },
+  "Magneto": { m:"D", r:"C" },
+  "Mantis": { m:"S", r:"A", p:"C" },
+  "Mister Fantastic": { m:"B", r:"A" },
+  "Moon Knight": { m:"D", r:"C" },
+  "Namor": { m:"F", r:"D" },
+  "Nightcrawler": { r:"B" },
+  "Peni Parker": { m:"S", r:"S", p:"A" },
+  "Phoenix": { m:"D", r:"C", p:"A" },
+  "Psylocke": { m:"C", r:"A", p:"A" },
+  "Rocket Raccoon": { m:"S", r:"S", p:"B" },
+  "Rogue": { m:"C", r:"A", p:"B" },
+  "Scarlet Witch": { m:"F", r:"B", p:"A" },
+  "Spider-Man": { m:"D", r:"A" },
+  "Squirrel Girl": { m:"C", r:"D" },
+  "Star-Lord": { m:"B", r:"B", p:"C" },
+  "Storm": { m:"A", r:"A" },
+  "The Hood": { m:"D", r:"B" },
+  "The Punisher": { m:"F", r:"D", p:"C" },
+  "The Thing": { m:"F", r:"D" },
+  "Thor": { m:"C", r:"A" },
+  "Ultron": { m:"A", r:"A", p:"B" },
+  "Venom": { m:"D", r:"B", p:"B" },
+  "White Fox": { m:"C", r:"C", p:"C" },
+  "Winter Soldier": { m:"F", r:"C", p:"A" },
+  "Wolverine": { m:"F", r:"C", p:"A" },
+};
+const TIER_SRC_META = {
+  cw: { name: "Counterwatch", note: "Shrunk win rate, all ranks, Nov 14 – Dec 13 (drives counter order)" },
+  m: { name: "Metabot", note: "Confidence-adjusted win rate, Dec 9–10; percentile tiers (bottom 30% is F)" },
+  r: { name: "RivalsDex", note: "Official in-game win rates, Dec 8, before the 11.5 patch" },
+  p: { name: "PaxJax", note: "Editorial read of the Dec 11 balance changes — not win-rate data" },
+};
+function tierSourcesHTML(name) {
+  const own = TIER_SOURCES[name] || {};
+  const cwT = tierOf(name);
+  const chip = (key, val, primary) => {
+    const first = String(val).charAt(0);
+    const col = TIER_COLOR[first] || "#8b93ad";
+    return `<span class="tsrc ${primary ? "primary" : ""}" title="${esc(TIER_SRC_META[key].note)}">${TIER_SRC_META[key].name} <b style="color:${col}">${esc(val)}</b></span>`;
+  };
+  const chips = [chip("cw", cwT, true)];
+  ["m", "r", "p"].forEach((k) => { if (own[k]) chips.push(chip(k, own[k], false)); });
+  // Disagreement check across the three win-rate lists (editorial PaxJax and role-split Deadpool excluded)
+  const ranks = [cwT, own.m, own.r].filter((v) => v && TIER_RANK[v] !== undefined).map((v) => TIER_RANK[v]);
+  const split = name !== "Deadpool" && ranks.length >= 2 && Math.max(...ranks) - Math.min(...ranks) >= 2;
+  return `<div class="tierSrc">${chips.join("")}${split ? '<span class="tsplit" title="Win-rate lists are two or more tiers apart">sources split</span>' : ""}</div>`;
+}
 
 // ─── Season 11.5 balance changes (patch 20261211, Dec 11 2026) ───
 // Sources: Timesaver and GameRant patch-note write-ups; numbers are as those pages report them.
@@ -2267,6 +2356,7 @@ function renderDetail() {
         <div class="chipRole" style="color:${ROLE[role].color}">${ROLE[role].label} · ${ROLE[role].alt}</div>
       </div>
     </div>
+    ${tierSourcesHTML(name)}
     ${patchBoxHTML(name)}
     <div class="tuWrap">
       <button class="tuArrow" id="tuPrev" ${state.tuIdx === 0 ? "disabled" : ""}>‹</button>
